@@ -1,0 +1,1484 @@
+/*
+ * JobFusion design system.
+ * Layers on top of Bootstrap 5 (loaded before this file in base.html) —
+ * this file only adds custom properties, brand-specific component
+ * styling, and small utility classes. It does not redeclare Bootstrap's
+ * own grid/layout primitives.
+ */
+
+:root {
+    --jf-primary: #10B981;
+    --jf-primary-dark: #059669;
+    --jf-secondary: #1F2937;
+    --jf-accent: #F59E0B;
+    --jf-bg-light: #F9FAFB;
+    --jf-bg-white: #FFFFFF;
+    --jf-text-dark: #111827;
+    --jf-text-muted: #6B7280;
+    --jf-border: #E5E7EB;
+    --jf-success: #10B981;
+    --jf-danger: #EF4444;
+    --jf-warning: #F59E0B;
+    --jf-radius-card: 12px;
+    --jf-radius-btn: 6px;
+    --jf-shadow-soft: 0 1px 3px rgba(17, 24, 39, 0.08), 0 1px 2px rgba(17, 24, 39, 0.04);
+    --jf-shadow-hover: 0 4px 12px rgba(17, 24, 39, 0.10), 0 2px 4px rgba(17, 24, 39, 0.06);
+}
+
+/*
+ * Reskin Bootstrap's own "primary" component color to the JobFusion
+ * emerald, so every existing template using .btn-primary/.text-primary/
+ * .bg-primary/.border-primary/.text-bg-primary — across every app, not
+ * just the templates redesigned directly this pass — picks up the brand
+ * color automatically. Bootstrap 5.3's .btn-primary sets its own
+ * component-scoped --bs-btn-* custom properties (hover/active/disabled
+ * shades are pre-compiled, not re-derived from a root --bs-primary at
+ * runtime), so those have to be overridden per-component, not just at
+ * :root — a lesson learned before writing this rather than after finding
+ * hover states silently still rendering Bootstrap's default blue.
+ */
+.btn-primary {
+    --bs-btn-bg: var(--jf-primary);
+    --bs-btn-border-color: var(--jf-primary);
+    --bs-btn-hover-bg: var(--jf-primary-dark);
+    --bs-btn-hover-border-color: var(--jf-primary-dark);
+    --bs-btn-active-bg: var(--jf-primary-dark);
+    --bs-btn-active-border-color: var(--jf-primary-dark);
+    --bs-btn-disabled-bg: var(--jf-primary);
+    --bs-btn-disabled-border-color: var(--jf-primary);
+    --bs-btn-focus-shadow-rgb: 16, 185, 129;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--jf-primary);
+    --bs-btn-border-color: var(--jf-primary);
+    --bs-btn-hover-bg: var(--jf-primary);
+    --bs-btn-hover-border-color: var(--jf-primary);
+    --bs-btn-active-bg: var(--jf-primary);
+    --bs-btn-active-border-color: var(--jf-primary);
+    --bs-btn-focus-shadow-rgb: 16, 185, 129;
+}
+
+.text-primary { color: var(--jf-primary) !important; }
+.bg-primary { background-color: var(--jf-primary) !important; }
+.border-primary { border-color: var(--jf-primary) !important; }
+.text-bg-primary { background-color: var(--jf-primary) !important; color: #fff !important; }
+
+a {
+    color: var(--jf-primary);
+}
+
+a:hover {
+    color: var(--jf-primary-dark);
+}
+
+body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--jf-text-dark);
+    background-color: var(--jf-bg-light);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    color: var(--jf-text-dark);
+}
+
+.text-muted {
+    color: var(--jf-text-muted) !important;
+}
+
+/* ─── Navbar ────────────────────────────────────────────── */
+
+.jf-navbar {
+    background-color: var(--jf-bg-white);
+    border-bottom: 1px solid var(--jf-border);
+}
+
+.jf-navbar .navbar-brand {
+    font-weight: 700;
+    font-size: 1.375rem;
+    color: var(--jf-text-dark);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.jf-brand-mark {
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    position: relative;
+}
+
+.jf-brand-mark span {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    opacity: 0.85;
+}
+
+.jf-brand-mark span:first-child {
+    background-color: var(--jf-primary);
+    top: 0;
+    left: 0;
+}
+
+.jf-brand-mark span:last-child {
+    background-color: var(--jf-accent);
+    bottom: 0;
+    right: 0;
+}
+
+.jf-navbar .nav-link {
+    color: var(--jf-text-dark);
+    font-weight: 500;
+}
+
+.jf-navbar .nav-link:hover,
+.jf-navbar .nav-link.active {
+    color: var(--jf-primary);
+}
+
+.jf-navbar-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    transition: box-shadow 0.2s ease;
+}
+
+/* Applied via a tiny inline scroll listener isn't worth the JS weight for
+   one shadow — a subtle shadow is always present instead of only-on-scroll,
+   which achieves the same "lifted, sticky bar" feel with zero JS. */
+.jf-navbar-sticky {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.jf-nav-center {
+    gap: 2rem;
+}
+
+.jf-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.jf-bell-badge {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+    font-size: 0.625rem;
+    padding: 0.15em 0.4em;
+}
+
+.jf-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: var(--jf-primary);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+}
+
+/* ─── Buttons ───────────────────────────────────────────── */
+
+.btn-jf-primary {
+    background-color: var(--jf-primary);
+    border-color: var(--jf-primary);
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 8px 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-jf-primary:hover,
+.btn-jf-primary:focus {
+    background-color: var(--jf-primary-dark);
+    border-color: var(--jf-primary-dark);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.btn-jf-outline {
+    background-color: transparent;
+    border: 1px solid var(--jf-primary);
+    color: var(--jf-primary);
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 8px 24px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-jf-outline:hover,
+.btn-jf-outline:focus {
+    background-color: var(--jf-primary);
+    color: #fff;
+}
+
+/* Ghost login button — transparent bg, emerald border/text, subtle tint on
+   hover (distinct from btn-jf-outline's full-fill hover, per the "Login
+   button" spec asking for a *subtle* tint, not a solid fill). */
+.btn-jf-ghost {
+    background-color: transparent;
+    border: 1px solid var(--jf-primary);
+    color: var(--jf-primary);
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 8px 20px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-jf-ghost:hover,
+.btn-jf-ghost:focus {
+    background-color: rgba(16, 185, 129, 0.08);
+    color: var(--jf-primary-dark);
+}
+
+.btn {
+    border-radius: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ─── Cards ─────────────────────────────────────────────── */
+
+.jf-card {
+    background-color: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    box-shadow: var(--jf-shadow-soft);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.jf-card:hover {
+    box-shadow: var(--jf-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.card {
+    border-radius: var(--jf-radius-card);
+    border-color: var(--jf-border);
+}
+
+/* ─── Hero ──────────────────────────────────────────────── */
+
+.jf-hero {
+    background: linear-gradient(180deg, #ECFDF5 0%, var(--jf-bg-light) 100%);
+    border-radius: var(--jf-radius-card);
+    padding: 4rem 2rem;
+}
+
+.jf-hero h1 {
+    font-weight: 700;
+    font-size: 2.75rem;
+}
+
+.jf-hero-search {
+    background-color: var(--jf-bg-white);
+    border-radius: 999px;
+    box-shadow: var(--jf-shadow-soft);
+    padding: 0.5rem;
+}
+
+.jf-hero-search input {
+    border: none;
+    background: transparent;
+}
+
+.jf-hero-search input:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.jf-hero-illustration {
+    max-width: 400px;
+    width: 100%;
+    height: auto;
+}
+
+/* ─── Feature / stat cards ──────────────────────────────── */
+
+.jf-feature-card {
+    background-color: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    padding: 1.5rem;
+    text-align: center;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.jf-feature-card:hover {
+    box-shadow: var(--jf-shadow-hover);
+    transform: translateY(-2px);
+}
+
+.jf-feature-card .jf-feature-icon {
+    font-size: 1.75rem;
+    color: var(--jf-primary);
+    margin-bottom: 0.5rem;
+}
+
+.jf-feature-card .jf-stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--jf-primary);
+}
+
+.jf-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--jf-primary);
+    color: #fff;
+    font-weight: 700;
+}
+
+.jf-step-icon {
+    font-size: 1.5rem;
+}
+
+/* ─── CTA band ──────────────────────────────────────────── */
+
+.jf-cta {
+    background-color: #ECFDF5;
+    border-radius: var(--jf-radius-card);
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+/* ─── Footer ────────────────────────────────────────────── */
+
+.jf-footer {
+    background-color: var(--jf-secondary);
+    color: #D1D5DB;
+    padding: 60px 0 40px;
+}
+
+.jf-footer a {
+    color: #D1D5DB;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.jf-footer a:hover {
+    color: var(--jf-primary);
+    text-decoration: underline;
+}
+
+.jf-footer .jf-footer-brand {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.jf-footer-heading {
+    color: #fff;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.jf-footer-divider {
+    border-color: rgba(255, 255, 255, 0.1);
+    margin: 2rem 0 1.5rem;
+}
+
+/* ─── Forms ─────────────────────────────────────────────── */
+
+.form-control, .form-select {
+    border-radius: var(--jf-radius-btn);
+    border-color: var(--jf-border);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--jf-primary);
+    box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.15);
+}
+
+/* ─── Auth split-screen layout ─────────────────────────── */
+
+.jf-auth-panel {
+    background: linear-gradient(160deg, var(--jf-primary) 0%, var(--jf-primary-dark) 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem;
+    border-radius: var(--jf-radius-card) 0 0 var(--jf-radius-card);
+    min-height: 100%;
+}
+
+.jf-auth-panel h2 {
+    color: #fff;
+    font-weight: 700;
+}
+
+.jf-auth-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    background-color: #fff;
+}
+
+.jf-auth-illustration {
+    max-width: 260px;
+    width: 100%;
+    height: auto;
+    position: relative;
+    z-index: 1;
+    margin-top: 1.5rem;
+}
+
+.jf-auth-card {
+    background-color: var(--jf-bg-white);
+    border-radius: 0 var(--jf-radius-card) var(--jf-radius-card) 0;
+    padding: 3rem;
+}
+
+@media (max-width: 767.98px) {
+    .jf-auth-panel {
+        border-radius: var(--jf-radius-card) var(--jf-radius-card) 0 0;
+    }
+    .jf-auth-card {
+        border-radius: 0 0 var(--jf-radius-card) var(--jf-radius-card);
+    }
+}
+
+/* ─── Utilities ─────────────────────────────────────────── */
+
+.text-jf-primary { color: var(--jf-primary) !important; }
+.bg-jf-light { background-color: var(--jf-bg-light) !important; }
+.badge-jf-accent { background-color: var(--jf-accent); color: var(--jf-secondary); }
+
+/* ─── Admin Panel Layout (M10 Phase 1) ──────────────────── */
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+    min-height: calc(100vh - 100px);
+    padding-top: 1rem;
+}
+
+.admin-sidebar {
+    background: var(--jf-bg-light);
+    border-right: 1px solid var(--jf-border);
+    padding: 1.5rem 1rem;
+    border-radius: var(--jf-radius-card);
+    height: fit-content;
+    position: sticky;
+    top: 90px;
+}
+
+.admin-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 1.5rem;
+    color: var(--jf-primary);
+    font-size: 1.1rem;
+    border-bottom: 1px solid var(--jf-border);
+    margin-bottom: 1rem;
+}
+
+.admin-sidebar-brand i {
+    font-size: 1.5rem;
+}
+
+.admin-sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-sidebar-nav > li > a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+}
+
+.admin-sidebar-nav > li > a:hover {
+    background: #ECFDF5;
+    color: var(--jf-primary);
+}
+
+.admin-sidebar-nav > li > a.active {
+    background: var(--jf-primary);
+    color: white;
+    font-weight: 500;
+}
+
+.admin-sidebar-nav > li > a.active .badge {
+    background: white !important;
+    color: var(--jf-primary) !important;
+}
+
+.admin-sidebar-nav > li > a i {
+    width: 20px;
+    text-align: center;
+}
+
+.admin-sidebar-nav > li > a small {
+    color: #9CA3AF;
+    font-size: 0.75rem;
+    margin-left: auto;
+}
+
+.admin-sidebar-nav > li > a.disabled {
+    color: #9CA3AF;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.admin-sidebar-nav .sidebar-section {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--jf-text-muted);
+    letter-spacing: 1px;
+    padding: 1.25rem 0.75rem 0.4rem;
+    font-weight: 600;
+    list-style: none;
+}
+
+.admin-sidebar-nav .badge {
+    margin-left: auto;
+    font-size: 0.7rem;
+}
+
+.admin-content {
+    min-width: 0;
+    padding-right: 1rem;
+}
+
+/* ─── Admin Dashboard Stats ──────────────────────────────── */
+
+.stat-card {
+    background: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    padding: 1.25rem;
+    height: 100%;
+    transition: all 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: var(--jf-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-card-header i {
+    font-size: 1.5rem;
+    color: var(--jf-primary);
+    opacity: 0.7;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--jf-text-dark);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-growth {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-growth.positive { color: var(--jf-primary-dark); }
+.stat-growth.negative { color: var(--jf-danger); }
+.stat-growth.neutral { color: #9CA3AF; }
+
+/* ─── Activity Cards ──────────────────────────────────────── */
+
+.activity-card {
+    background: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    padding: 1.25rem;
+    height: 100%;
+}
+
+.activity-card h6 {
+    color: var(--jf-text-dark);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.activity-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.activity-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    background: var(--jf-primary);
+}
+
+.activity-list li > div {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.activity-list li strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--jf-text-dark);
+}
+
+.activity-list li small {
+    color: var(--jf-text-muted);
+    font-size: 0.75rem;
+}
+
+.activity-list time {
+    color: #9CA3AF;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.activity-list .empty-state {
+    justify-content: center;
+    color: #9CA3AF;
+    font-style: italic;
+    padding: 1rem 0;
+}
+
+/* ─── Management Shortcut Grid ───────────────────────────── */
+
+.management-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    color: #374151;
+    text-decoration: none;
+    transition: all 0.2s;
+    height: 100%;
+}
+
+.management-card:hover {
+    background: #ECFDF5;
+    border-color: var(--jf-primary);
+    color: var(--jf-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.management-card i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.management-card div {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* ─── Admin Panel Mobile Responsive ──────────────────────── */
+
+@media (max-width: 992px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .admin-sidebar {
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--jf-border);
+        margin-bottom: 1rem;
+    }
+
+    .admin-sidebar-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .admin-sidebar-nav .sidebar-section {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .stat-value {
+        font-size: 1.5rem;
+    }
+}
+
+/*
+ * Contact Us page (M10) — Merojob-inspired 2-column layout: info panel
+ * on the left, message form on the right, sharing one .jf-card shell.
+ */
+.jf-contact-hero {
+    text-align: center;
+    background: linear-gradient(180deg, #ECFDF5 0%, var(--jf-bg-light) 100%);
+    border-radius: var(--jf-radius-card);
+    padding: 3.5rem 2rem;
+    margin-bottom: 2.5rem;
+}
+
+.jf-contact-hero h1 {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.jf-contact-hero p {
+    color: var(--jf-text-muted);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.jf-contact-card {
+    overflow: hidden;
+    border-radius: 20px;
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.jf-contact-card:hover {
+    transform: none;
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.jf-contact-info {
+    background-color: var(--jf-bg-light);
+    padding: 3rem 2rem;
+    height: 100%;
+}
+
+.jf-contact-info .intro-text {
+    color: var(--jf-text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.jf-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.jf-contact-icon {
+    background-color: var(--jf-primary);
+    color: #fff;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.jf-contact-item .label {
+    font-weight: 600;
+    color: var(--jf-text-dark);
+    margin-bottom: 0.15rem;
+}
+
+.jf-contact-item .value {
+    color: var(--jf-text-muted);
+    line-height: 1.5;
+}
+
+.jf-contact-item .value a {
+    color: var(--jf-primary);
+    text-decoration: none;
+}
+
+.jf-contact-item .value a:hover {
+    text-decoration: underline;
+}
+
+.jf-contact-social {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--jf-border);
+}
+
+.jf-contact-social h6 {
+    font-weight: 600;
+    color: var(--jf-text-dark);
+    margin-bottom: 1rem;
+}
+
+.jf-contact-social .d-flex a {
+    background-color: var(--jf-bg-white);
+    color: var(--jf-text-muted);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--jf-border);
+    transition: all 0.2s ease;
+}
+
+.jf-contact-social .d-flex a:hover {
+    background-color: var(--jf-primary);
+    color: #fff;
+    border-color: var(--jf-primary);
+    transform: translateY(-2px);
+}
+
+.jf-contact-form-col {
+    padding: 3rem 2rem;
+}
+
+.jf-contact-form-col .subtitle {
+    color: var(--jf-text-muted);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .jf-contact-info,
+    .jf-contact-form-col {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/*
+ * Static content pages (M10) — footer destinations (career advice,
+ * resume tips, success stories, pricing, employer resources, privacy,
+ * terms, help center) all extend core/_content_page_base.html and
+ * share this look.
+ */
+.jf-content-page {
+    min-height: calc(100vh - 300px);
+}
+
+.jf-content-hero {
+    background: linear-gradient(135deg, var(--jf-primary) 0%, var(--jf-primary-dark) 100%);
+    color: #fff;
+    padding: 4rem 0 3rem;
+    text-align: center;
+}
+
+.jf-content-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.jf-content-hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.jf-content-body {
+    padding: 3rem 0;
+}
+
+.jf-content-section {
+    margin-bottom: 3rem;
+}
+
+.jf-content-section h2 {
+    color: var(--jf-text-dark);
+    font-weight: 700;
+    font-size: 1.65rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 3px solid var(--jf-primary);
+    display: inline-block;
+}
+
+.jf-content-section h3 {
+    color: var(--jf-secondary);
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.jf-content-section p,
+.jf-content-section ul,
+.jf-content-section ol {
+    color: var(--jf-text-muted);
+    line-height: 1.75;
+}
+
+.jf-content-section ul,
+.jf-content-section ol {
+    padding-left: 1.5rem;
+}
+
+.jf-content-section li {
+    margin-bottom: 0.5rem;
+}
+
+.jf-info-card {
+    background-color: var(--jf-bg-light);
+    border-left: 4px solid var(--jf-primary);
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--jf-radius-card);
+    margin: 1.5rem 0;
+}
+
+.jf-info-card h4 {
+    color: var(--jf-primary-dark);
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+}
+
+.jf-info-card p:last-child {
+    margin-bottom: 0;
+}
+
+.jf-icon-feature {
+    text-align: center;
+    padding: 1.5rem;
+    background-color: var(--jf-bg-white);
+    border-radius: var(--jf-radius-card);
+    box-shadow: var(--jf-shadow-soft);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jf-icon-feature:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.jf-icon-feature i {
+    font-size: 2.25rem;
+    color: var(--jf-primary);
+    margin-bottom: 0.75rem;
+}
+
+.jf-icon-feature h5 {
+    color: var(--jf-text-dark);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.jf-icon-feature p {
+    color: var(--jf-text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.jf-pricing-card {
+    height: 100%;
+}
+
+.jf-pricing-card.jf-pricing-featured {
+    border: 2px solid var(--jf-primary);
+}
+
+/*
+ * Contact page logo (M10) — reuses .jf-brand-mark/.text-jf-primary
+ * from the navbar rather than a new inline SVG, so it's pixel-identical
+ * to the brand mark everywhere else; jf-brand-mark-lg just scales the
+ * whole verified navbar mark up uniformly.
+ */
+.jf-contact-logo {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--jf-border);
+    margin-bottom: 1.5rem;
+}
+
+.jf-contact-logo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    margin-bottom: 0.6rem;
+}
+
+.jf-brand-mark-lg {
+    transform: scale(1.8);
+    transform-origin: center;
+    margin-right: 0.5rem;
+}
+
+.jf-contact-logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--jf-text-dark);
+}
+
+.jf-contact-logo-tagline {
+    color: var(--jf-text-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+    margin: 0;
+}
+
+.jf-contact-logo-link:hover .jf-contact-logo-text {
+    color: var(--jf-primary-dark);
+}
+
+@media (max-width: 768px) {
+    .jf-contact-logo-text {
+        font-size: 1.3rem;
+    }
+
+    .jf-brand-mark-lg {
+        transform: scale(1.5);
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════
+ * UI POLISH PASS — additive tokens + components layered on top
+ * of everything above. Nothing above this line is redefined or
+ * removed; this section only fills gaps (badges, tables, list
+ * groups, progress, alerts, empty states, loading states,
+ * generic hover utilities, deeper mobile/print rules) so every
+ * template picks up consistent styling without needing a
+ * template-by-template class rename.
+ * ═══════════════════════════════════════════════════════════ */
+
+:root {
+    --jf-primary-lighter: #ECFDF5;
+    --jf-info: #3B82F6;
+    --jf-info-light: #DBEAFE;
+    --jf-info-dark: #1E40AF;
+    --jf-danger-light: #FEE2E2;
+    --jf-danger-dark: #991B1B;
+    --jf-warning-light: #FEF3C7;
+    --jf-warning-dark: #92400E;
+    --jf-success-light: #D1FAE5;
+    --jf-success-dark: #065F46;
+    --jf-secondary-light: #F3F4F6;
+    --jf-secondary-dark: #374151;
+    --jf-transition-fast: 150ms ease-in-out;
+}
+
+/* ─── Badges ────────────────────────────────────────────── */
+
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0.4em 0.75em;
+    border-radius: 999px;
+}
+
+.badge.text-bg-success,
+.badge.bg-success { background-color: var(--jf-success-light) !important; color: var(--jf-success-dark) !important; }
+
+.badge.text-bg-warning,
+.badge.bg-warning { background-color: var(--jf-warning-light) !important; color: var(--jf-warning-dark) !important; }
+
+.badge.text-bg-danger,
+.badge.bg-danger { background-color: var(--jf-danger-light) !important; color: var(--jf-danger-dark) !important; }
+
+.badge.text-bg-info,
+.badge.bg-info { background-color: var(--jf-info-light) !important; color: var(--jf-info-dark) !important; }
+
+.badge.text-bg-secondary,
+.badge.bg-secondary { background-color: var(--jf-secondary-light) !important; color: var(--jf-secondary-dark) !important; }
+
+.badge.text-bg-primary,
+.badge.bg-primary { background-color: var(--jf-primary-lighter) !important; color: var(--jf-primary-dark) !important; }
+
+.badge.text-bg-light { background-color: var(--jf-bg-light) !important; color: var(--jf-text-muted) !important; border: 1px solid var(--jf-border); }
+
+/* ─── Generic cards / list groups (Bootstrap defaults) ───── */
+
+.card {
+    box-shadow: var(--jf-shadow-soft);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.card-header {
+    background-color: var(--jf-bg-white);
+    border-bottom: 1px solid var(--jf-border);
+    font-weight: 600;
+    color: var(--jf-text-dark);
+}
+
+.card-footer {
+    background-color: var(--jf-bg-light);
+    border-top: 1px solid var(--jf-border);
+}
+
+.list-group-item {
+    border-color: var(--jf-border);
+    padding: 1rem 1.25rem;
+    transition: background-color var(--jf-transition-fast);
+}
+
+.list-group-flush > .list-group-item:first-child {
+    border-top: 0;
+}
+
+.list-group-item-action:hover,
+.list-group-item-action:focus {
+    background-color: var(--jf-bg-light);
+    color: inherit;
+}
+
+a.list-group-item-action strong,
+a.list-group-item-action:hover strong {
+    color: var(--jf-text-dark);
+}
+
+/* ─── Tables ────────────────────────────────────────────── */
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table thead th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--jf-text-muted);
+    border-bottom-width: 2px;
+    border-color: var(--jf-border);
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+    border-color: var(--jf-border);
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: var(--jf-bg-light);
+}
+
+/* ─── Definition lists (detail pages: user/company/application info) ── */
+
+dl.row dt {
+    font-weight: 500;
+    color: var(--jf-text-muted);
+    font-size: 0.875rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+dl.row dd {
+    color: var(--jf-text-dark);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--jf-bg-light);
+}
+
+dl.row dt {
+    border-bottom: 1px solid var(--jf-bg-light);
+}
+
+/* ─── Admin bulk-action bar (M10 Phase 2 markup, previously unstyled) ── */
+
+.bulk-action-bar {
+    background-color: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    box-shadow: var(--jf-shadow-soft);
+    padding: 1rem 1.25rem;
+}
+
+/* ─── Admin filter bars (GET forms atop list pages) ─────── */
+
+.jf-filter-bar {
+    background-color: var(--jf-bg-white);
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-card);
+    box-shadow: var(--jf-shadow-soft);
+    padding: 1.25rem;
+}
+
+/* ─── Pagination ────────────────────────────────────────── */
+
+.pagination {
+    gap: 0.35rem;
+}
+
+.pagination .page-link {
+    border: 1px solid var(--jf-border);
+    border-radius: var(--jf-radius-btn);
+    color: var(--jf-text-dark);
+    font-weight: 500;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--jf-primary-lighter);
+    color: var(--jf-primary-dark);
+    border-color: var(--jf-primary);
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: transparent;
+    border-color: var(--jf-border);
+    color: var(--jf-text-muted);
+}
+
+/* select rendered via BootstrapFormMixin's generic "form-control" class
+   (not "form-select") still gets a caret so it doesn't look like a plain
+   text input — a template-level fix would mean special-casing every
+   ChoiceField across every app form, this is the one place to do it. */
+select.form-control {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    appearance: none;
+    padding-right: 2.25rem;
+}
+
+/* ─── Progress bars ─────────────────────────────────────── */
+
+.progress {
+    height: 0.6rem;
+    border-radius: 999px;
+    background-color: var(--jf-border);
+}
+
+.progress-bar {
+    background-color: var(--jf-primary);
+    border-radius: 999px;
+}
+
+/* ─── Alerts ────────────────────────────────────────────── */
+
+.alert {
+    border: none;
+    border-left: 4px solid transparent;
+    border-radius: var(--jf-radius-btn);
+    box-shadow: var(--jf-shadow-soft);
+}
+
+.alert-success { background-color: var(--jf-success-light); color: var(--jf-success-dark); border-left-color: var(--jf-primary); }
+.alert-danger { background-color: var(--jf-danger-light); color: var(--jf-danger-dark); border-left-color: var(--jf-danger); }
+.alert-warning { background-color: var(--jf-warning-light); color: var(--jf-warning-dark); border-left-color: var(--jf-warning); }
+.alert-info { background-color: var(--jf-info-light); color: var(--jf-info-dark); border-left-color: var(--jf-info); }
+
+/* ─── Empty states ──────────────────────────────────────── */
+
+.jf-empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    color: var(--jf-text-muted);
+}
+
+.jf-empty-state-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background-color: var(--jf-bg-light);
+    color: var(--jf-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.jf-empty-state-title {
+    font-weight: 600;
+    color: var(--jf-text-dark);
+    margin-bottom: 0.35rem;
+}
+
+.jf-empty-state-description {
+    max-width: 420px;
+    margin: 0 auto 1.25rem;
+    font-size: 0.9rem;
+}
+
+/* ─── Loading states ────────────────────────────────────── */
+
+@keyframes jfShimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+}
+
+.jf-skeleton {
+    background: linear-gradient(90deg, var(--jf-bg-light) 0%, var(--jf-border) 50%, var(--jf-bg-light) 100%);
+    background-size: 800px 100%;
+    animation: jfShimmer 1.8s infinite;
+    border-radius: var(--jf-radius-btn);
+    display: block;
+}
+
+.jf-skeleton-text { height: 0.9rem; margin-bottom: 0.5rem; }
+.jf-skeleton-title { height: 1.4rem; width: 55%; margin-bottom: 1rem; }
+.jf-skeleton-avatar { width: 44px; height: 44px; border-radius: 50%; }
+
+.jf-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    opacity: 0.85;
+    animation: jfSpin 0.7s linear infinite;
+    vertical-align: -2px;
+}
+
+@keyframes jfSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Buttons put into a submitting state via the shared form-submit-spinner
+   script (base.html) — disables the button and swaps in .jf-spinner so
+   double-submits are visibly blocked, without touching field names/ids
+   that tests or Django form validation depend on. */
+button.is-submitting,
+input[type="submit"].is-submitting {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* ─── Hover utilities ───────────────────────────────────── */
+
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--jf-shadow-hover);
+}
+
+.hover-scale {
+    transition: transform 0.2s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.02);
+}
+
+/* ─── Focus visibility ──────────────────────────────────── */
+
+:focus-visible {
+    outline: 3px solid rgba(16, 185, 129, 0.35);
+    outline-offset: 2px;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--jf-bg-light);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--jf-border);
+    border-radius: 999px;
+    border: 2px solid var(--jf-bg-light);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #C4CAD2;
+}
+
+/* ─── Mobile responsive polish ──────────────────────────── */
+
+@media (max-width: 767.98px) {
+    .jf-hero {
+        padding: 2.5rem 1.25rem;
+    }
+
+    .jf-hero h1 {
+        font-size: 2rem;
+    }
+
+    .jf-cta {
+        padding: 2rem 1.25rem;
+    }
+
+    .card-body {
+        padding: 1.1rem;
+    }
+}
+
+/* ─── Print ─────────────────────────────────────────────── */
+
+@media print {
+    .jf-navbar,
+    .jf-footer,
+    .btn,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .card, .jf-card {
+        border: 1px solid #ccc;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+}

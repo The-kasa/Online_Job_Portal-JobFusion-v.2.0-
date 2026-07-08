@@ -1,0 +1,31 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}{% if object %}Edit Category{% else %}New Category{% endif %}{% endblock %}
+{% block admin_content %}
+<h1 class="mb-4">{% if object %}Edit category: {{ object.name }}{% else %}New category{% endif %}</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.name.id_for_label }}">Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.slug.id_for_label }}">Slug</label>
+                {{ form.slug }}
+                <div class="form-text">{{ form.slug.help_text }}</div>
+                {% if form.slug.errors %}<div class="text-danger small">{{ form.slug.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors|join:", " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_categories' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

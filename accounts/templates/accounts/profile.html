@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>My Profile</h1>
+    <a class="btn btn-outline-primary" href="{% url 'accounts:profile_edit' %}">Edit basic info</a>
+</div>
+
+<div class="progress mb-4" style="height: 24px;">
+    <div class="progress-bar" role="progressbar" style="width: {{ profile.profile_completion }}%;">
+        {{ profile.profile_completion }}% complete
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        {% if profile.photo %}
+            <img src="{% url 'accounts:profile_photo' user_id=profile.user_id %}" class="img-fluid rounded mb-2" alt="Profile photo">
+        {% endif %}
+    </div>
+    <div class="col-md-9">
+        <p>{{ profile.bio|default:"No bio yet." }}</p>
+        <p class="text-muted mb-0">{{ profile.address }}</p>
+        <p class="mb-2">
+            {% for skill in profile.skills.all %}
+                <span class="badge text-bg-secondary">{{ skill.name }}</span>
+            {% empty %}
+                <span class="text-muted">No skills added yet.</span>
+            {% endfor %}
+        </p>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h4">Education</h2>
+    <a class="btn btn-sm btn-primary" href="{% url 'accounts:education_add' %}">Add</a>
+</div>
+<ul class="list-group mb-4">
+    {% for e in education_list %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ e.degree }}</strong> — {{ e.institution }}
+                <div class="text-muted small">{{ e.start_date }} – {% if e.currently_studying %}Present{% else %}{{ e.end_date }}{% endif %}</div>
+            </div>
+            <span>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:education_edit' e.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:education_delete' e.pk %}">Delete</a>
+            </span>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">No education entries yet.</li>
+    {% endfor %}
+</ul>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h4">Experience</h2>
+    <a class="btn btn-sm btn-primary" href="{% url 'accounts:experience_add' %}">Add</a>
+</div>
+<ul class="list-group mb-4">
+    {% for x in experience_list %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ x.job_title }}</strong> — {{ x.company_name }}
+                <div class="text-muted small">{{ x.start_date }} – {% if x.currently_working %}Present{% else %}{{ x.end_date }}{% endif %}</div>
+            </div>
+            <span>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:experience_edit' x.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:experience_delete' x.pk %}">Delete</a>
+            </span>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">No experience entries yet.</li>
+    {% endfor %}
+</ul>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h4">Certificates</h2>
+    <a class="btn btn-sm btn-primary" href="{% url 'accounts:certificate_add' %}">Add</a>
+</div>
+<ul class="list-group mb-4">
+    {% for c in certificate_list %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>{{ c.title }} — {{ c.issuer }} ({{ c.issue_date }})</div>
+            <span>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:certificate_edit' c.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:certificate_delete' c.pk %}">Delete</a>
+            </span>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">No certificates yet.</li>
+    {% endfor %}
+</ul>
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h4">Resume</h2>
+    <a class="btn btn-sm btn-primary" href="{% url 'accounts:resume_upload' %}">Upload new</a>
+</div>
+<ul class="list-group mb-4">
+    {% for r in resume_list %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <a href="{% url 'accounts:resume_download' pk=r.pk %}">{{ r.file.name }}</a>
+                {% if r.is_active %}<span class="badge text-bg-success ms-2">Active</span>{% endif %}
+                <div class="text-muted small">Uploaded {{ r.uploaded_at|date:"Y-m-d" }}</div>
+            </div>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:resume_delete' r.pk %}">Delete</a>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">No resume uploaded yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

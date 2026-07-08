@@ -1,0 +1,25 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Delete Category{% endblock %}
+{% block admin_content %}
+<h1 class="mb-4">Delete category: {{ object.name }}?</h1>
+
+<div class="card border-{% if job_count > 0 %}warning{% else %}danger{% endif %} mb-4">
+    <div class="card-body">
+        {% if job_count > 0 %}
+            <p class="mb-1">
+                This category cannot be deleted while jobs use it.
+                {{ job_count }} job{{ job_count|pluralize }} currently use{{ job_count|pluralize:"s," }} this category.
+            </p>
+            <p class="text-muted mb-0">Reassign or delete those jobs before deleting this category.</p>
+        {% else %}
+            <p class="mb-0">This can't be undone.</p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger" {% if job_count > 0 %}disabled{% endif %}>Confirm delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_categories' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Schedule Interview{% endblock %}
+{% block content %}
+<h1 class="mb-4">
+    Schedule interview with {{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}
+    for {{ application.job.title }}
+</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    {% endfor %}
+    {% if form.non_field_errors %}<div class="text-danger small mb-3">{{ form.non_field_errors }}</div>{% endif %}
+    <button type="submit" class="btn btn-primary">Schedule interview</button>
+    <a class="btn btn-outline-secondary" href="{% url 'applications:applicant_detail' application.pk %}">Cancel</a>
+</form>
+{% endblock %}

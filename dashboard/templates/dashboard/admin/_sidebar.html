@@ -1,0 +1,84 @@
+{% load core_extras %}
+<nav class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+        <i class="bi bi-shield-lock"></i>
+        <strong>Admin Panel</strong>
+    </div>
+
+    <ul class="admin-sidebar-nav">
+        <li>
+            <a href="{% url 'dashboard:admin_home' %}" class="{% active_nav 'dashboard:admin_home' %}">
+                <i class="bi bi-speedometer2"></i> Overview
+            </a>
+        </li>
+
+        <li class="sidebar-section">Users</li>
+        <li>
+            <a href="{% url 'dashboard:admin_users' %}" class="{% active_nav 'dashboard:admin_users' %}">
+                <i class="bi bi-people"></i> All Users
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_pending_employers' %}" class="{% active_nav 'dashboard:admin_pending_employers' %}">
+                <i class="bi bi-hourglass-split"></i> Pending Employers
+                {% if pending_employers_count > 0 %}
+                    <span class="badge bg-warning text-dark">{{ pending_employers_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+
+        <li class="sidebar-section">Content</li>
+        <li>
+            <a href="{% url 'dashboard:admin_pending_jobs' %}" class="{% active_nav 'dashboard:admin_pending_jobs' %}">
+                <i class="bi bi-briefcase"></i> Pending Jobs
+                {% if pending_jobs_count > 0 %}
+                    <span class="badge bg-warning text-dark">{{ pending_jobs_count }}</span>
+                {% endif %}
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_categories' %}" class="{% active_nav 'dashboard:admin_categories' %}">
+                <i class="bi bi-tags"></i> Categories
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_companies' %}" class="{% active_nav 'dashboard:admin_companies' %}">
+                <i class="bi bi-building"></i> Companies
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_skills' %}" class="{% active_nav 'dashboard:admin_skills' %}">
+                <i class="bi bi-lightning-charge"></i> Skills
+            </a>
+        </li>
+
+        <li class="sidebar-section">Insights</li>
+        <li>
+            <a href="{% url 'dashboard:admin_audit_log' %}" class="{% active_nav 'dashboard:admin_audit_log' %}">
+                <i class="bi bi-clock-history"></i> Audit Log
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_report_user_growth' %}" class="{% active_nav 'dashboard:admin_report_user_growth' %}">
+                <i class="bi bi-graph-up"></i> Reports
+            </a>
+        </li>
+
+        <li class="sidebar-section">System</li>
+        <li>
+            <a href="{% url 'dashboard:admin_announcements' %}" class="{% active_nav 'dashboard:admin_announcements' %}">
+                <i class="bi bi-megaphone"></i> Announcements
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:admin_site_settings' %}" class="{% active_nav 'dashboard:admin_site_settings' %}">
+                <i class="bi bi-sliders"></i> Site Settings
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'admin:index' %}">
+                <i class="bi bi-gear"></i> Django Admin <small>(advanced)</small>
+            </a>
+        </li>
+    </ul>
+</nav>

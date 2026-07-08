@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ application.job_seeker.user.get_full_name }} — {{ application.job.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">{{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}</h1>
+        <a href="{% url 'applications:job_applicants' application.job.slug %}" class="text-muted">{{ application.job.title }}</a>
+    </div>
+    {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Personal info</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ application.job_seeker.user.email }}</dd>
+                    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ application.job_seeker.user.phone|default:"—" }}</dd>
+                    <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ application.job_seeker.address|default:"—" }}</dd>
+                    <dt class="col-sm-3">Bio</dt><dd class="col-sm-9">{{ application.job_seeker.bio|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Skills</h2>
+                {% for skill in application.job_seeker.skills.all %}
+                    <span class="badge text-bg-secondary">{{ skill.name }}</span>
+                {% empty %}
+                    <p class="text-muted mb-0">No skills listed.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Education</h2>
+                {% for e in application.job_seeker.education.all %}
+                    <p class="mb-1"><strong>{{ e.degree }}</strong> — {{ e.institution }}
+                        <span class="text-muted small">({{ e.start_date }} – {% if e.currently_studying %}Present{% else %}{{ e.end_date }}{% endif %})</span>
+                    </p>
+                {% empty %}
+                    <p class="text-muted mb-0">No education listed.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Experience</h2>
+                {% for x in application.job_seeker.experience.all %}
+                    <p class="mb-1"><strong>{{ x.job_title }}</strong> — {{ x.company_name }}
+                        <span class="text-muted small">({{ x.start_date }} – {% if x.currently_working %}Present{% else %}{{ x.end_date }}{% endif %})</span>
+                    </p>
+                {% empty %}
+                    <p class="text-muted mb-0">No experience listed.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Certificates</h2>
+                {% for c in application.job_seeker.certificates.all %}
+                    <p class="mb-1">{{ c.title }} — {{ c.issuer }} ({{ c.issue_date }})</p>
+                {% empty %}
+                    <p class="text-muted mb-0">No certificates listed.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Cover letter</h2>
+                {% if application.cover_letter %}
+                    <p style="white-space: pre-line;">{{ application.cover_letter }}</p>
+                {% else %}
+                    <p class="text-muted mb-0">No cover letter provided.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Resume</h2>
+                <a class="btn btn-outline-primary w-100" href="{% url 'accounts:resume_download' pk=application.resume.pk %}">
+                    Download resume
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Update status</h2>
+                {% if status_form.fields.new_status.choices %}
+                    <form method="post" action="{% url 'applications:update_status' application.pk %}">
+                        {% csrf_token %}
+                        {{ status_form.new_status }}
+                        <button type="submit" class="btn btn-primary w-100 mt-2">Update status</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted mb-0">This application is in a final state.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Interview</h2>
+                {% with interview=application.latest_interview %}
+                    {% if application.can_schedule_interview %}
+                        <a class="btn btn-outline-primary w-100" href="{% url 'applications:schedule_interview' application.pk %}">
+                            Schedule interview
+                        </a>
+                    {% elif interview %}
+                        <p class="mb-1">{{ interview.scheduled_at|date:"Y-m-d H:i" }} — {{ interview.get_mode_display }}</p>
+                        <p class="mb-1">{{ interview.location_or_link }}</p>
+                        {% include "applications/_status_badge.html" with status=interview.status label=interview.get_status_display %}
+                    {% else %}
+                        <p class="text-muted mb-0">Interviews unlock once the applicant is shortlisted.</p>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

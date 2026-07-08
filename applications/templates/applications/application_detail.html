@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ application.job.title }} — Application{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">{{ application.job.title }}</h1>
+        <a href="{% url 'companies:detail' application.job.company.slug %}" class="text-muted">{{ application.job.company.name }}</a>
+    </div>
+    {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Job details</h2>
+                <p class="mb-1">{{ application.job.get_job_type_display }} · {{ application.job.location }}{% if application.job.is_remote %} (Remote){% endif %}</p>
+                <p class="text-muted small">Deadline: {{ application.job.deadline }}</p>
+                <p style="white-space: pre-line;">{{ application.job.description }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Cover letter</h2>
+                {% if application.cover_letter %}
+                    <p style="white-space: pre-line;">{{ application.cover_letter }}</p>
+                {% else %}
+                    <p class="text-muted">No cover letter provided.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Resume submitted</h2>
+                <a href="{% url 'accounts:resume_download' pk=application.resume.pk %}">{{ application.resume.file.name }}</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Status</h2>
+                <dl class="mb-0">
+                    <dt class="small text-muted">Submitted on</dt>
+                    <dd>{{ application.applied_at|date:"Y-m-d H:i" }}</dd>
+                    <dt class="small text-muted">Last updated</dt>
+                    <dd class="mb-0">{{ application.updated_at|date:"Y-m-d H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Interview</h2>
+                {% with interview=application.latest_interview %}
+                    {% if interview %}
+                        <p class="mb-1">{{ interview.scheduled_at|date:"Y-m-d H:i" }} — {{ interview.get_mode_display }}</p>
+                        <p class="mb-1">{{ interview.location_or_link }}</p>
+                        {% if interview.notes %}<p class="text-muted small">{{ interview.notes }}</p>{% endif %}
+                        {% include "applications/_status_badge.html" with status=interview.status label=interview.get_status_display %}
+                    {% else %}
+                        <p class="text-muted mb-0">No interview scheduled yet.</p>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a class="btn btn-outline-secondary" href="{% url 'applications:mine' %}">Back to my applications</a>
+{% endblock %}

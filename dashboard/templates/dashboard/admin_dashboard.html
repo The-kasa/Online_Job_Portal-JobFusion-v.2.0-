@@ -1,0 +1,326 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% load core_extras %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block admin_content %}
+<h1 class="mb-1">Admin Dashboard</h1>
+<p class="text-muted mb-4">Platform-wide overview</p>
+
+{% if stats.suspended_users_count > 0 %}
+    <div class="alert alert-warning">
+        {{ stats.suspended_users_count }} suspended user account{{ stats.suspended_users_count|pluralize }} on file.
+        {% comment %}
+            M6 uses is_active=False as the suspension proxy. M7 will introduce
+            a dedicated User.is_suspended field and management UI. See
+            docs/milestones/M6_completion_summary.md, Deferred Work.
+        {% endcomment %}
+    </div>
+{% endif %}
+
+{% comment %}
+    M10 Phase 1: quick-glance stat cards with 30-day growth, replacing the
+    two separate "Users" / "Content" _stat_tile rows this page used to
+    have — those numbers (job_seekers/employers/verified/published
+    breakdown) are still in `stats` if a future pass wants them back, this
+    consolidation just avoids showing total_users/total_jobs/etc. twice in
+    two different card styles on the same page.
+{% endcomment %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="stat-label">Total Users</span>
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            {% if stats.users_growth_pct > 0 %}
+                <span class="stat-growth positive">&uarr; {{ stats.users_growth_pct }}% vs prior 30 days</span>
+            {% elif stats.users_growth_pct < 0 %}
+                <span class="stat-growth negative">&darr; {{ stats.users_growth_pct|floatformat:1 }}% vs prior 30 days</span>
+            {% else %}
+                <span class="stat-growth neutral">No change</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="stat-label">Total Jobs</span>
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_jobs }}</div>
+            {% if stats.jobs_growth_pct > 0 %}
+                <span class="stat-growth positive">&uarr; {{ stats.jobs_growth_pct }}% vs prior 30 days</span>
+            {% elif stats.jobs_growth_pct < 0 %}
+                <span class="stat-growth negative">&darr; {{ stats.jobs_growth_pct|floatformat:1 }}% vs prior 30 days</span>
+            {% else %}
+                <span class="stat-growth neutral">No change</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="stat-label">Applications</span>
+                <i class="bi bi-send"></i>
+            </div>
+            <div class="stat-value">{{ stats.applications_this_month }}</div>
+            <span class="stat-growth neutral">last 30 days</span>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="stat-card">
+            <div class="stat-card-header">
+                <span class="stat-label">Companies</span>
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_companies }}</div>
+            <span class="stat-growth neutral">all-time</span>
+        </div>
+    </div>
+</div>
+
+{% if stats.pending_employers_count > 0 or stats.pending_jobs_count > 0 %}
+<div class="mb-4">
+    {% if stats.pending_employers_count > 0 %}
+    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-2">
+        <div>
+            <strong>{{ stats.pending_employers_count }} pending employer approval{{ stats.pending_employers_count|pluralize }}</strong>
+            <p class="mb-0 small">Review new employer registrations to activate their accounts.</p>
+        </div>
+        <a href="{% url 'dashboard:admin_pending_employers' %}" class="btn btn-warning btn-sm">Review Now &rarr;</a>
+    </div>
+    {% endif %}
+    {% if stats.pending_jobs_count > 0 %}
+    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-0">
+        <div>
+            <strong>{{ stats.pending_jobs_count }} pending job approval{{ stats.pending_jobs_count|pluralize }}</strong>
+            <p class="mb-0 small">Review newly posted jobs before they go live.</p>
+        </div>
+        <a href="{% url 'dashboard:admin_pending_jobs' %}" class="btn btn-warning btn-sm">Review Now &rarr;</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">Pending employer approvals</div>
+            <div class="list-group list-group-flush">
+                {% for employer_profile in stats.pending_employer_approvals %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ employer_profile.user.get_full_name|default:employer_profile.user.username }}</strong>
+                            <div class="text-muted small">
+                                {{ employer_profile.user.email }} · Registered {{ employer_profile.user.date_joined|date:"Y-m-d" }}
+                            </div>
+                        </div>
+                        {% comment %} M7 Phase 5b: swapped from admin:accounts_employerprofile_change. {% endcomment %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:admin_pending_employers' %}">Review</a>
+                    </div>
+                {% empty %}
+                    <div class="list-group-item text-muted">No pending employer approvals.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">Pending job approvals</div>
+            <div class="list-group list-group-flush">
+                {% for job in stats.pending_job_approvals %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ job.title }}</strong>
+                            <div class="text-muted small">{{ job.company.name }} · {{ job.category.name }}</div>
+                        </div>
+                        {% comment %} M7 Phase 5b: swapped from admin:jobs_job_change. {% endcomment %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:admin_pending_jobs' %}">Review</a>
+                    </div>
+                {% empty %}
+                    <div class="list-group-item text-muted">No jobs awaiting approval.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Recent activity (last 7 days)</div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-4">
+                <div class="display-6">{{ stats.recent_signups_7d }}</div>
+                <div class="text-muted small">New signups</div>
+            </div>
+            <div class="col-4">
+                <div class="display-6">{{ stats.recent_jobs_7d }}</div>
+                <div class="text-muted small">Jobs posted</div>
+            </div>
+            <div class="col-4">
+                <div class="display-6">{{ stats.recent_applications_7d }}</div>
+                <div class="text-muted small">Applications received</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% comment %} M10 Phase 1: itemized 24h activity, complementing the 7-day
+counts above with an actual list of who/what. {% endcomment %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="activity-card">
+            <h6>Recent Signups (24h)</h6>
+            <ul class="activity-list">
+                {% for user in stats.recent_signups_24h %}
+                <li>
+                    <span class="activity-avatar" style="background: {% get_avatar_color user.username %};">
+                        {{ user.username|get_initials }}
+                    </span>
+                    <div>
+                        <strong>{{ user.username }}</strong>
+                        <small>{{ user.get_role_display }}</small>
+                    </div>
+                    <time>{{ user.date_joined|timesince }} ago</time>
+                </li>
+                {% empty %}
+                <li class="empty-state">No new signups today</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="activity-card">
+            <h6>Recent Applications (24h)</h6>
+            <ul class="activity-list">
+                {% for application in stats.recent_applications_24h %}
+                <li>
+                    <span class="activity-avatar" style="background: {% get_avatar_color application.job_seeker.user.username %};">
+                        {{ application.job_seeker.user.username|get_initials }}
+                    </span>
+                    <div>
+                        <strong>{{ application.job.title }}</strong>
+                        <small>{{ application.job.company.name }}</small>
+                    </div>
+                    <time>{{ application.applied_at|timesince }} ago</time>
+                </li>
+                {% empty %}
+                <li class="empty-state">No new applications today</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="activity-card">
+            <h6>Recent Audit Entries (24h)</h6>
+            <ul class="activity-list">
+                {% for entry in stats.recent_audit_entries_24h %}
+                <li>
+                    <span class="activity-avatar" style="background: {% get_avatar_color entry.actor.username|default:'system' %};">
+                        {{ entry.actor.username|default:"—"|get_initials }}
+                    </span>
+                    <div>
+                        <strong>{{ entry.get_action_type_display }}</strong>
+                        <small>{{ entry.model_name }} #{{ entry.object_id }}</small>
+                    </div>
+                    <time>{{ entry.created_at|timesince }} ago</time>
+                </li>
+                {% empty %}
+                <li class="empty-state">No audit entries today</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Jobs by category</div>
+    <div class="card-body">
+        {% if stats.jobs_by_category_chart_data.labels %}
+            <div style="position: relative; height: 300px;">
+                <canvas id="adminJobsByCategoryChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-muted text-center small mb-0">
+                No published jobs yet — the jobs-by-category breakdown will appear once employers
+                start posting.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if stats.jobs_by_category_chart_data.labels %}
+    {{ stats.jobs_by_category_chart_data|json_script:"admin-chart-data" }}
+    {% block extra_scripts %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const data = JSON.parse(document.getElementById('admin-chart-data').textContent);
+            const ctx = document.getElementById('adminJobsByCategoryChart');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Published jobs',
+                        data: data.counts,
+                        backgroundColor: '#6f42c1',
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                    },
+                },
+            });
+        });
+        </script>
+    {% endblock %}
+{% endif %}
+
+{% comment %}
+    M8b-iii (FR-058/FR-059): reports over a date range, each with CSV
+    export. No existing "quick links" section to slot into — admin_
+    dashboard.html has no Audit Log/User Activity links either (a
+    pre-existing gap, not introduced or fixed here).
+{% endcomment %}
+<div class="card mb-3">
+    <div class="card-header">Reports</div>
+    <div class="card-body">
+        <p class="text-muted small mb-3">View and download platform activity reports over a date range.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'dashboard:admin_report_user_growth' %}" class="btn btn-sm btn-outline-primary">User growth</a>
+            <a href="{% url 'dashboard:admin_report_job_postings' %}" class="btn btn-sm btn-outline-primary">Job postings</a>
+            <a href="{% url 'dashboard:admin_report_applications' %}" class="btn btn-sm btn-outline-primary">Applications</a>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">Management</h4>
+<div class="row g-3 mb-4">
+    {% for item in management_items %}
+    <div class="col-md-3 col-sm-4 col-6">
+        <a href="{{ item.url }}" class="management-card">
+            <i class="bi bi-{{ item.icon }}"></i>
+            <div>{{ item.label }}</div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-end">
+    {% comment %} M7 Phase 5b: Manage categories swapped to in-app URL.
+    Django admin link retained per M7 ADR — it is the one seam that does
+    not fully retire in M7; occasional one-off data fixes/model inspection
+    remain legitimate uses. Demoted from a primary CTA position and
+    relabeled to make that explicit. {% endcomment %}
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_categories' %}">Manage categories</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'admin:index' %}">Django admin (advanced)</a>
+</div>
+{% endblock %}

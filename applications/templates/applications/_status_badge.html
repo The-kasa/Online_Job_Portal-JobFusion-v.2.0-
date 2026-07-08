@@ -1,0 +1,7 @@
+{% load applications_extras %}
+{% comment %}
+Reusable status badge for Application.Status / Interview.Status values.
+Usage: {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+Reused by M6 dashboards — keep this the single source of status to color mapping.
+{% endcomment %}
+<span class="badge text-bg-{{ status|status_color }}">{{ label }}</span>

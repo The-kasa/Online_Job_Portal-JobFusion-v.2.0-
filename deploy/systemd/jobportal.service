@@ -1,0 +1,27 @@
+; Online Job Portal — systemd unit for a traditional VPS deployment
+; (no Docker). See docs/deployment_guide.md's "VPS traditional" path.
+;
+; Install: sudo cp deploy/systemd/jobportal.service /etc/systemd/system/
+;          sudo systemctl daemon-reload
+;          sudo systemctl enable --now jobportal
+
+[Unit]
+Description=Online Job Portal (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=jobportal
+Group=jobportal
+WorkingDirectory=/opt/jobportal
+EnvironmentFile=/opt/jobportal/.env
+Environment=DJANGO_SETTINGS_MODULE=jobportal.settings.prod
+ExecStart=/opt/jobportal/.venv/bin/gunicorn jobportal.wsgi:application \
+    --bind 127.0.0.1:8000 \
+    --workers 3
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

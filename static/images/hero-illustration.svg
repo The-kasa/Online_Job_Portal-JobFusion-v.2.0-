@@ -1,0 +1,24 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract illustration of two overlapping shapes representing talent and opportunity fusing together">
+  <!-- Two overlapping "fusion" circles -->
+  <circle cx="160" cy="190" r="120" fill="#10B981" opacity="0.16"/>
+  <circle cx="250" cy="190" r="120" fill="#F59E0B" opacity="0.16"/>
+
+  <!-- Connecting nodes/lines suggesting a network -->
+  <line x1="90" y1="120" x2="150" y2="170" stroke="#10B981" stroke-width="3" opacity="0.5"/>
+  <line x1="320" y1="120" x2="260" y2="170" stroke="#F59E0B" stroke-width="3" opacity="0.5"/>
+  <line x1="120" y1="300" x2="170" y2="240" stroke="#10B981" stroke-width="3" opacity="0.5"/>
+  <line x1="290" y1="300" x2="240" y2="240" stroke="#F59E0B" stroke-width="3" opacity="0.5"/>
+
+  <circle cx="90" cy="120" r="10" fill="#10B981"/>
+  <circle cx="320" cy="120" r="10" fill="#F59E0B"/>
+  <circle cx="120" cy="300" r="8" fill="#10B981"/>
+  <circle cx="290" cy="300" r="8" fill="#F59E0B"/>
+
+  <!-- Central "document/briefcase" card suggesting a job listing -->
+  <rect x="140" y="150" width="120" height="90" rx="12" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+  <rect x="160" y="150" width="80" height="14" rx="4" fill="#1F2937"/>
+  <line x1="160" y1="185" x2="240" y2="185" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round"/>
+  <line x1="160" y1="202" x2="220" y2="202" stroke="#E5E7EB" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="240" cy="220" r="10" fill="#10B981"/>
+  <path d="M235 220 l4 4 l8 -8" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

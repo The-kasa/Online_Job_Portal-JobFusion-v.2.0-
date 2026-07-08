@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Applicants for {{ job.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Applicants for {{ job.title }}</h1>
+        <a href="{% url 'jobs:detail' job.slug %}" class="text-muted">Back to job</a>
+    </div>
+    <span class="badge text-bg-secondary">{{ page_obj.paginator.count }} applicant{{ page_obj.paginator.count|pluralize }}</span>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="status" class="form-control">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="sort" class="form-control">
+            <option value="-applied_at" {% if current_sort == "-applied_at" %}selected{% endif %}>Newest first</option>
+            <option value="applied_at" {% if current_sort == "applied_at" %}selected{% endif %}>Oldest first</option>
+            <option value="status" {% if current_sort == "status" %}selected{% endif %}>Status</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Apply</button>
+    </div>
+</form>
+
+<div class="list-group mb-4">
+    {% for application in applications %}
+        <a href="{% url 'applications:applicant_detail' application.pk %}" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}</strong>
+                    <div class="text-muted small">
+                        Applied {{ application.applied_at|date:"Y-m-d" }}
+                        · {% if application.interviews.all %}Interview scheduled{% else %}No interview{% endif %}
+                    </div>
+                </div>
+                {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+            </div>
+        </a>
+    {% empty %}
+        <div class="list-group-item text-muted">No applicants for this job yet.</div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ querystring }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ querystring }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

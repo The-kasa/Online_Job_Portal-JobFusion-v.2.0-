@@ -1,0 +1,112 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}{{ target_user.get_full_name|default:target_user.username }}{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">{{ target_user.get_full_name|default:target_user.username }}</h1>
+        <a href="{% url 'dashboard:admin_users' %}" class="text-muted">Back to users</a>
+    </div>
+    <div class="text-end">
+        <span class="badge text-bg-secondary">{{ target_user.get_role_display }}</span>
+        {% if target_user.is_suspended %}
+            {% include "applications/_status_badge.html" with status="suspended" label="Suspended" %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Account</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ target_user.username }}</dd>
+                    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ target_user.email }}</dd>
+                    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ target_user.phone|default:"—" }}</dd>
+                    <dt class="col-sm-3">Verified</dt><dd class="col-sm-9">{{ target_user.is_verified|yesno:"Yes,No" }}</dd>
+                    <dt class="col-sm-3">Joined</dt><dd class="col-sm-9">{{ target_user.date_joined|date:"Y-m-d" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        {% if target_user.role == "job_seeker" and target_user.job_seeker_profile %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Job seeker profile</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Bio</dt><dd class="col-sm-9">{{ target_user.job_seeker_profile.bio|default:"—" }}</dd>
+                        <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ target_user.job_seeker_profile.address|default:"—" }}</dd>
+                        <dt class="col-sm-3">Profile completion</dt><dd class="col-sm-9">{{ target_user.job_seeker_profile.profile_completion }}%</dd>
+                    </dl>
+                </div>
+            </div>
+        {% elif target_user.role == "employer" and target_user.employer_profile %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Employer profile</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Position</dt><dd class="col-sm-9">{{ target_user.employer_profile.position|default:"—" }}</dd>
+                        <dt class="col-sm-3">Approved</dt><dd class="col-sm-9">{{ target_user.employer_profile.is_approved|yesno:"Yes,No" }}</dd>
+                        {% if target_user.employer_profile.company %}
+                            <dt class="col-sm-3">Company</dt>
+                            <dd class="col-sm-9">
+                                <a href="{% url 'companies:detail' target_user.employer_profile.company.slug %}">{{ target_user.employer_profile.company.name }}</a>
+                            </dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if target_user.is_suspended %}
+            <div class="card mb-4 border-danger">
+                <div class="card-body">
+                    <h2 class="h5">Suspension</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">{{ target_user.suspension_reason }}</dd>
+                        <dt class="col-sm-3">Suspended at</dt><dd class="col-sm-9">{{ target_user.suspended_at|date:"Y-m-d H:i" }}</dd>
+                        <dt class="col-sm-3">Suspended by</dt>
+                        <dd class="col-sm-9">
+                            {% if target_user.suspended_by %}
+                                {{ target_user.suspended_by.get_full_name|default:target_user.suspended_by.username }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">Actions</h2>
+                {% if target_user.is_suspended %}
+                    <form method="post" action="{% url 'dashboard:admin_user_action' target_user.pk 'reactivate' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100">Reactivate user</button>
+                    </form>
+                {% elif target_user.role == "admin" %}
+                    <p class="text-muted mb-0">Admin accounts cannot be suspended through this interface.</p>
+                {% elif target_user == user %}
+                    <p class="text-muted mb-0">You cannot suspend your own account.</p>
+                {% else %}
+                    <button class="btn btn-danger w-100" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#suspendUserForm">
+                        Suspend user
+                    </button>
+                    <div class="collapse mt-2" id="suspendUserForm">
+                        <form method="post" action="{% url 'dashboard:admin_user_action' target_user.pk 'suspend' %}">
+                            {% csrf_token %}
+                            {{ suspend_user_form.reason }}
+                            <button type="submit" class="btn btn-danger w-100 mt-2">Confirm suspension</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

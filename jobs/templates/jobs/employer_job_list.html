@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Jobs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>My Jobs</h1>
+    <a class="btn btn-primary" href="{% url 'jobs:create' %}">Post a job</a>
+</div>
+
+<div class="list-group">
+    {% for job in jobs %}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <a href="{% url 'jobs:detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+                    <span class="ms-2">{% include "applications/_status_badge.html" with status=job.status label=job.get_status_display %}</span>
+                    <div class="text-muted small">
+                        {{ job.views_count }} view{{ job.views_count|pluralize }} — Deadline {{ job.deadline }}
+                    </div>
+                </div>
+                <div>
+                    {# Applicant count via jobs.services.annotate_applicant_counts (Phase 5) #}
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'applications:job_applicants' job.slug %}">
+                        Applicants ({{ job.applicant_count }})
+                    </a>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'jobs:edit' job.slug %}">Edit</a>
+                    {% if job.status == "draft" %}
+                        <form method="post" action="{% url 'jobs:submit' job.slug %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Submit for review</button>
+                        </form>
+                    {% endif %}
+                    {% if job.status == "published" or job.status == "pending_approval" %}
+                        <form method="post" action="{% url 'jobs:archive' job.slug %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Archive</button>
+                        </form>
+                    {% endif %}
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'jobs:delete' job.slug %}">Delete</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="list-group-item text-muted">You haven't posted any jobs yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

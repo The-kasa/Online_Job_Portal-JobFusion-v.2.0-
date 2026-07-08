@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="mb-1">Dashboard</h1>
+<p class="text-muted mb-4">Welcome, {{ user.get_full_name|default:user.username }}</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold">Profile completion</span>
+            <span class="text-muted">{{ stats.profile_completion }}%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuenow="{{ stats.profile_completion }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ stats.profile_completion }}%;"></div>
+        </div>
+        {% if stats.profile_completion < 100 %}
+            <div class="small text-muted mt-2">
+                Complete your profile to attract more employers.
+                <a href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% url 'jobs:saved_list' as saved_jobs_list_url %}
+<div class="row">
+    {% include "dashboard/_stat_tile.html" with value=stats.total_applications label="Total applications" icon="send" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.active_applications label="Active applications" subtitle="not yet decided" icon="hourglass-split" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.shortlisted_count label="Shortlisted" icon="star" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.hired_count label="Hired" icon="check-circle" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.saved_jobs_count label="Saved jobs" href=saved_jobs_list_url icon="bookmark" %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-calendar-event me-2 text-jf-primary"></i>Upcoming interviews</div>
+    <div class="list-group list-group-flush">
+        {% for interview in stats.upcoming_interviews %}
+            <div class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ interview.application.job.title }}</strong>
+                    <div class="text-muted small">{{ interview.application.job.company.name }}</div>
+                    <div class="small">
+                        {{ interview.scheduled_at|date:"D, M j · g:i A" }}
+                        · {{ interview.get_mode_display }}
+                    </div>
+                    <a class="small" href="{% url 'applications:detail' interview.application.pk %}">View application</a>
+                </div>
+                {% include "applications/_status_badge.html" with status=interview.status label=interview.get_status_display %}
+            </div>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+                <p class="jf-empty-state-description mb-0">No interviews scheduled yet. Employers will reach out here when they shortlist you.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-file-earmark-text me-2 text-jf-primary"></i>Recent applications</div>
+    <div class="list-group list-group-flush">
+        {% for application in stats.recent_applications %}
+            <a href="{% url 'applications:detail' application.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ application.job.title }}</strong>
+                    <div class="text-muted small">
+                        {{ application.job.company.name }} — Applied {{ application.applied_at|date:"Y-m-d" }}
+                    </div>
+                </div>
+                {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+            </a>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-inbox"></i></div>
+                <p class="jf-empty-state-description mb-0">You haven't applied to any jobs yet. <a href="{% url 'jobs:list' %}">Browse open jobs</a>.</p>
+            </div>
+        {% endfor %}
+    </div>
+    {% if stats.recent_applications %}
+        <div class="card-footer text-end">
+            <a href="{% url 'applications:mine' %}">View all applications</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-stars me-2 text-jf-primary"></i>Recommended jobs</div>
+    <div class="list-group list-group-flush">
+        {% for job in stats.recommended_jobs %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="{% url 'jobs:detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+                    <div class="text-muted small">{{ job.company.name }} · {{ job.category.name }}</div>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'jobs:detail' job.slug %}">View</a>
+            </div>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-briefcase"></i></div>
+                <p class="jf-empty-state-description mb-0">We'll show recommendations once more jobs are posted. <a href="{% url 'jobs:list' %}">Browse jobs</a>.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><i class="bi bi-pie-chart me-2 text-jf-primary"></i>Application status distribution</div>
+    <div class="card-body">
+        {% if stats.total_applications > 0 %}
+            <div style="position: relative; height: 300px;">
+                <canvas id="seekerApplicationStatusChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-muted text-center small mb-0">
+                Apply to jobs to see your application status distribution here.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if stats.total_applications > 0 %}
+    {{ stats.application_status_chart_data|json_script:"seeker-chart-data" }}
+    {% block extra_scripts %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const data = JSON.parse(document.getElementById('seeker-chart-data').textContent);
+            const ctx = document.getElementById('seekerApplicationStatusChart');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.counts,
+                        backgroundColor: [
+                            '#6c757d',
+                            '#0dcaf0',
+                            '#0d6efd',
+                            '#dc3545',
+                            '#198754',
+                        ],
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                    },
+                },
+            });
+        });
+        </script>
+    {% endblock %}
+{% endif %}
+
+<div class="text-end">
+    <a class="btn btn-primary" href="{% url 'jobs:list' %}">Browse jobs</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:resume_upload' %}">Upload resume</a>
+</div>
+{% endblock %}

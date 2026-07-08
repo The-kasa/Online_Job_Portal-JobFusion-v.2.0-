@@ -1,0 +1,18 @@
+<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract illustration of a person icon being added to a growing network, representing joining the JobFusion community">
+  <circle cx="150" cy="150" r="130" fill="#FFFFFF" opacity="0.08"/>
+
+  <!-- Growth bars -->
+  <rect x="80" y="180" width="24" height="40" rx="4" fill="#FFFFFF" opacity="0.5"/>
+  <rect x="114" y="160" width="24" height="60" rx="4" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="148" y="135" width="24" height="85" rx="4" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="182" y="110" width="24" height="110" rx="4" fill="#FFFFFF"/>
+
+  <!-- Person-plus icon -->
+  <circle cx="150" cy="90" r="26" fill="#FFFFFF"/>
+  <circle cx="150" cy="82" r="10" fill="#059669"/>
+  <path d="M132 106 a18 14 0 0 1 36 0" fill="#059669"/>
+
+  <circle cx="215" cy="70" r="15" fill="#F59E0B"/>
+  <line x1="215" y1="63" x2="215" y2="77" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <line x1="208" y1="70" x2="222" y2="70" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+</svg>

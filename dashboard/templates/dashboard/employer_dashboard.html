@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">Dashboard</h1>
+        <p class="text-muted mb-0">{{ stats.company.name }}</p>
+    </div>
+    {% include "applications/_status_badge.html" with status="approved" label="Approved" %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body d-flex align-items-center">
+        {% if stats.company.logo %}
+            <img src="{% url 'companies:company_logo' slug=stats.company.slug %}" alt="{{ stats.company.name }}" class="me-3" style="height:64px;width:64px;object-fit:cover;border-radius:8px;">
+        {% endif %}
+        <div>
+            <div class="fw-semibold">{{ stats.company.name }}</div>
+            <div class="text-muted small">{{ stats.company.industry|default:"Industry not set" }}</div>
+        </div>
+        <a class="btn btn-outline-secondary ms-auto" href="{% url 'companies:manage' %}">Edit company</a>
+    </div>
+</div>
+
+<h2 class="h6 text-muted text-uppercase">Jobs</h2>
+<div class="row">
+    {% include "dashboard/_stat_tile.html" with value=stats.total_jobs label="Total jobs" icon="briefcase" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.published_jobs label="Published" icon="check-circle" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.draft_jobs label="Draft" icon="pencil" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.pending_approval_jobs label="Pending approval" subtitle="awaiting admin review" icon="hourglass-split" %}
+    {% comment %}
+    M7 Phase 5b: only shown when count > 0 — avoids a permanent zero tile
+    for the majority of employers whose jobs were never suspended. Not
+    click-through: employer_job_list.html (jobs:my_jobs) has no status
+    filtering infrastructure yet. Logged as an M8 UX enhancement.
+    {% endcomment %}
+    {% if stats.suspended_jobs > 0 %}
+        {% include "dashboard/_stat_tile.html" with value=stats.suspended_jobs label="Suspended" subtitle="admin action — review each" icon="exclamation-triangle" %}
+    {% endif %}
+</div>
+
+<h2 class="h6 text-muted text-uppercase mt-3">Applications</h2>
+<div class="row">
+    {% include "dashboard/_stat_tile.html" with value=stats.total_applications_received label="Total applications" icon="send" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.new_applications_count label="New this week" subtitle="last 7 days" icon="lightning" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.shortlisted_count label="Shortlisted" icon="star" %}
+    {% include "dashboard/_stat_tile.html" with value=stats.hired_count label="Hired" icon="check-circle" %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-people me-2 text-jf-primary"></i>Recent applicants</div>
+    <div class="list-group list-group-flush">
+        {% for application in stats.recent_applicants %}
+            <a href="{% url 'applications:applicant_detail' application.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ application.job_seeker.user.get_full_name|default:application.job_seeker.user.username }}</strong>
+                    <div class="text-muted small">
+                        {{ application.job.title }} — Applied {{ application.applied_at|date:"Y-m-d" }}
+                    </div>
+                </div>
+                {% include "applications/_status_badge.html" with status=application.status label=application.get_status_display %}
+            </a>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-inbox"></i></div>
+                <p class="jf-empty-state-description mb-0">No applications yet on your published jobs.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-calendar-event me-2 text-jf-primary"></i>Upcoming interviews</div>
+    <div class="list-group list-group-flush">
+        {% for interview in stats.upcoming_interviews %}
+            <div class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ interview.application.job_seeker.user.get_full_name|default:interview.application.job_seeker.user.username }}</strong>
+                    <div class="text-muted small">
+                        {{ interview.application.job.title }} · {{ interview.scheduled_at|date:"D, M j · g:i A" }}
+                    </div>
+                </div>
+                {% include "applications/_status_badge.html" with status=interview.status label=interview.get_status_display %}
+            </div>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+                <p class="jf-empty-state-description mb-0">No interviews scheduled yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-trophy me-2 text-jf-primary"></i>Top performing jobs</div>
+    <div class="list-group list-group-flush">
+        {% for job in stats.top_performing_jobs %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="{% url 'jobs:detail' job.slug %}"><strong>{{ job.title }}</strong></a>
+                    <div class="text-muted small">{{ job.category.name }}</div>
+                </div>
+                <span class="badge text-bg-secondary">{{ job.applicant_count }} applicant{{ job.applicant_count|pluralize }}</span>
+            </div>
+        {% empty %}
+            <div class="jf-empty-state py-4">
+                <div class="jf-empty-state-icon"><i class="bi bi-graph-up"></i></div>
+                <p class="jf-empty-state-description mb-0">No applicant data yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><i class="bi bi-graph-up-arrow me-2 text-jf-primary"></i>Applications received — last 30 days</div>
+    <div class="card-body">
+        {% if stats.applications_timeline_chart_data.labels %}
+            <div style="position: relative; height: 300px;">
+                <canvas id="employerApplicationsTimelineChart"></canvas>
+            </div>
+        {% else %}
+            <p class="text-muted text-center small mb-0">
+                Applications received in the last 30 days will appear here as they arrive.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if stats.applications_timeline_chart_data.labels %}
+    {{ stats.applications_timeline_chart_data|json_script:"employer-chart-data" }}
+    {% block extra_scripts %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const data = JSON.parse(document.getElementById('employer-chart-data').textContent);
+            const ctx = document.getElementById('employerApplicationsTimelineChart');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Applications',
+                        data: data.counts,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        fill: true,
+                        tension: 0.2,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                    },
+                },
+            });
+        });
+        </script>
+    {% endblock %}
+{% endif %}
+
+<div class="text-end">
+    <a class="btn btn-primary" href="{% url 'jobs:create' %}">Post a job</a>
+    <a class="btn btn-outline-secondary" href="{% url 'jobs:my_jobs' %}">Manage jobs</a>
+    <a class="btn btn-outline-secondary" href="{% url 'companies:manage' %}">Edit company</a>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Help Center — JobFusion{% endblock %}
+{% block page_title %}Help Center{% endblock %}
+{% block page_subtitle %}Get answers to common questions{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>Popular Topics</h2>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-person-plus"></i>
+                <h5>Getting Started</h5>
+                <p>Learn how to create your account and set up your profile.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-search"></i>
+                <h5>Job Search</h5>
+                <p>Tips for finding and applying to the right opportunities.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-shield-check"></i>
+                <h5>Account Security</h5>
+                <p>Keep your account safe and secure.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="jf-content-section">
+    <h2>Frequently Asked Questions</h2>
+
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                    How do I create an account?
+                </button>
+            </h3>
+            <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Click "Register" in the top navigation, choose your role (Job Seeker or
+                    Employer), fill in the required information, and submit. You'll be logged in
+                    immediately.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                    Is JobFusion free to use?
+                </button>
+            </h3>
+            <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Yes — JobFusion is completely free for job seekers. See our
+                    <a href="{% url 'core:pricing' %}">pricing page</a> for employer plans.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                    How do I apply to a job?
+                </button>
+            </h3>
+            <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Browse jobs, open a listing you're interested in, review the details, and
+                    click "Apply." You'll need a complete profile and an uploaded resume before
+                    you can apply.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+                    Can I save jobs to apply later?
+                </button>
+            </h3>
+            <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Yes. Click "Save" on any job listing, and find it later from your saved jobs
+                    list in your dashboard.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q5">
+                    How do I post a job as an employer?
+                </button>
+            </h3>
+            <div id="q5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Register as an employer and complete your company details. New employer
+                    accounts are reviewed before you can post; once approved, you can create job
+                    listings from your employer dashboard. Each listing also goes through admin
+                    approval before it's published.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q6">
+                    I forgot my password. What do I do?
+                </button>
+            </h3>
+            <div id="q6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Click "Forgot your password?" on the <a href="{% url 'accounts:login' %}">login page</a>.
+                    Enter your email address and we'll send you a reset link.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="jf-content-section text-center">
+    <h2>Still Need Help?</h2>
+    <p>Can't find what you're looking for? Send us a message and we'll get back to you.</p>
+    <a href="{% url 'core:contact' %}" class="btn btn-jf-primary btn-lg mt-2">
+        <i class="bi bi-envelope"></i> Contact Support
+    </a>
+</div>
+{% endblock %}

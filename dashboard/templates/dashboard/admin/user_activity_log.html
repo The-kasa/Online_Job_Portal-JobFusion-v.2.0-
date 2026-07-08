@@ -1,0 +1,87 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Activity Log: {{ target_user.username }}{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Activity log</h1>
+        <p class="text-muted mb-0">Actions taken by {{ target_user.username }} on the platform.</p>
+    </div>
+    <a href="{% url 'dashboard:admin_user_detail' target_user.pk %}" class="btn btn-outline-secondary btn-sm">Back to user profile</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="h5 mb-1">{{ target_user.username }}</h2>
+                <p class="text-muted mb-1">{{ target_user.email }}</p>
+                <span class="badge text-bg-secondary">{{ target_user.get_role_display }}</span>
+                {% if target_user.is_suspended %}
+                    <span class="badge text-bg-danger">Suspended</span>
+                {% endif %}
+                {% if target_user.is_verified %}
+                    <span class="badge text-bg-success">Verified</span>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <p class="text-muted mb-1 small">Joined {{ target_user.date_joined|date:"Y-m-d" }}</p>
+                {% if target_unread_notifications %}
+                    <p class="text-muted mb-0 small">{{ target_unread_notifications }} unread notification{{ target_unread_notifications|pluralize }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if activity_entries %}
+    <div class="card">
+        <div class="card-header">
+            <strong class="small">Recent activity (last 20 entries)</strong>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">When</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Details</th>
+                        <th scope="col">IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in activity_entries %}
+                        <tr>
+                            <td class="text-nowrap">
+                                <span title="{{ entry.created_at|date:'Y-m-d H:i:s' }}">{{ entry.created_at|date:"M j, Y" }}</span>
+                            </td>
+                            <td>
+                                <span class="badge text-bg-secondary">{{ entry.get_action_display }}</span>
+                            </td>
+                            <td>
+                                {% if entry.description %}
+                                    <small>{{ entry.description }}</small>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if entry.ip_address %}
+                                    <code class="small">{{ entry.ip_address }}</code>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-0">No activity recorded for this user yet.</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

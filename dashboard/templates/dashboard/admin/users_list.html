@@ -1,0 +1,75 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Users</h1>
+        <p class="text-muted mb-0">{{ page_obj.paginator.count }} user{{ page_obj.paginator.count|pluralize }} on the platform.</p>
+    </div>
+</div>
+
+<form method="get" class="jf-filter-bar row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="role" class="form-control">
+            <option value="">All roles</option>
+            {% for value, label in role_choices %}
+                <option value="{{ value }}" {% if current_role == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="suspended" class="form-control">
+            <option value="">Active or suspended</option>
+            <option value="0" {% if current_suspended == "0" %}selected{% endif %}>Active only</option>
+            <option value="1" {% if current_suspended == "1" %}selected{% endif %}>Suspended only</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="text" name="q" class="form-control" placeholder="Search username, email, name"
+               value="{{ current_q }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-jf-primary w-100">Filter</button>
+    </div>
+</form>
+
+<div class="list-group mb-4">
+    {% for target_user in users %}
+        <a href="{% url 'dashboard:admin_user_detail' target_user.pk %}" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ target_user.get_full_name|default:target_user.username }}</strong>
+                    <div class="text-muted small">
+                        {{ target_user.email }} · Joined {{ target_user.date_joined|date:"Y-m-d" }}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge text-bg-secondary">{{ target_user.get_role_display }}</span>
+                    {% if target_user.is_verified %}
+                        <span class="badge text-bg-success">Verified</span>
+                    {% endif %}
+                    {% if target_user.is_suspended %}
+                        {% include "applications/_status_badge.html" with status="suspended" label="Suspended" %}
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+    {% empty %}
+        <div class="list-group-item text-muted">No users match these filters.</div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ querystring }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ querystring }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

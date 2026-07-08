@@ -1,0 +1,78 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Privacy Policy — JobFusion{% endblock %}
+{% block page_title %}Privacy Policy{% endblock %}
+{% block page_subtitle %}Last updated: July 2026{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>Introduction</h2>
+    <p>
+        JobFusion ("we," "us," or "our") is committed to protecting your privacy. This Privacy
+        Policy explains how we collect, use, and protect your information when you use our
+        platform. This is a demonstration project built for educational purposes; the policy
+        below reflects the practices actually implemented in the application.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Information We Collect</h2>
+
+    <h3>Information You Provide</h3>
+    <ul>
+        <li>Name, email address, and phone number</li>
+        <li>Educational and professional background</li>
+        <li>Resume/CV and other uploaded documents</li>
+        <li>Profile photo (optional)</li>
+        <li>Company information, for employer accounts</li>
+        <li>Messages submitted through the contact form</li>
+    </ul>
+
+    <h3>Automatically Collected Information</h3>
+    <ul>
+        <li>Login timestamps and session activity</li>
+        <li>Basic request metadata used for security (e.g. rate limiting)</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>How We Use Your Information</h2>
+    <ul>
+        <li>To provide and improve the platform's features</li>
+        <li>To connect job seekers with relevant opportunities</li>
+        <li>To notify you about application and account activity</li>
+        <li>To maintain platform security and prevent abuse</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>Data Security</h2>
+    <p>This application implements several security measures:</p>
+    <ul>
+        <li>Argon2 password hashing — passwords are never stored in plain text</li>
+        <li>CSRF and XSS protections built into the framework</li>
+        <li>Login rate limiting and account lockout after repeated failed attempts</li>
+        <li>Role-based access control across every account type</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>Your Rights</h2>
+    <p>You can, at any time:</p>
+    <ul>
+        <li>View and update your profile information</li>
+        <li>Delete your account</li>
+        <li>Contact us with questions about your data</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>Contact Us</h2>
+    <div class="jf-info-card">
+        <p class="mb-0">
+            For privacy-related questions, please
+            <a href="{% url 'core:contact' %}">reach out through our contact form</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

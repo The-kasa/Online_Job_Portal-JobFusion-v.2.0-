@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}About — JobFusion{% endblock %}
+{% block content %}
+<div class="jf-card p-4 p-md-5" style="max-width: 800px; margin: 0 auto;">
+    <h1 class="mb-3">About JobFusion</h1>
+    <p class="text-muted">
+        JobFusion connects job seekers, employers, and platform administrators in one system —
+        fusing talent with the right opportunity. Seekers build a profile and apply to jobs,
+        employers post and manage listings and review applicants, and admins moderate the whole
+        platform.
+    </p>
+    <p class="text-muted mb-0">
+        This is a final year project (Bachelor of Computer Science, Network Technology and
+        Cybersecurity), built with Django. See the project's
+        <a href="{% url 'jobs:list' %}">open jobs</a> or
+        <a href="{% url 'accounts:register' %}">create an account</a> to get started.
+    </p>
+</div>
+{% endblock %}

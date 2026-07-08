@@ -1,0 +1,35 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Send Announcement{% endblock %}
+{% block admin_content %}
+<h1 class="mb-4">Send announcement</h1>
+<p class="text-muted mb-4">Broadcasts an in-app notification (and email, if configured) to the selected audience.</p>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.message.id_for_label }}">Message</label>
+                {{ form.message }}
+                {% if form.message.errors %}<div class="text-danger small">{{ form.message.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">Audience</label>
+                {% for radio in form.audience %}
+                    <div class="form-check">
+                        {{ radio.tag }}
+                        <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {% if form.audience.errors %}<div class="text-danger small">{{ form.audience.errors|join:", " }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">Send announcement</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

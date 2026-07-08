@@ -1,0 +1,35 @@
+{% comment %}
+Reusable stat tile for dashboards.
+
+Usage:
+  {% include "dashboard/_stat_tile.html" with
+     value=stats.total_applications
+     label="Total applications"
+     subtitle="all-time"
+     icon="send"
+     href=url_or_empty %}
+
+Args:
+  value:    the big number to display
+  label:    small label above the number
+  subtitle: optional small text below the number (may be omitted)
+  icon:     optional Bootstrap Icons name (without "bi-" prefix)
+  href:     optional URL — if provided, the tile is wrapped in an
+            anchor for click-through
+{% endcomment %}
+<div class="col-md-3 col-sm-6 mb-3">
+    {% if href %}<a href="{{ href }}" class="text-decoration-none text-reset">{% endif %}
+    <div class="card h-100 hover-lift{% if href %} jf-card{% endif %}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="text-muted small text-uppercase">{{ label }}</div>
+                {% if icon %}<i class="bi bi-{{ icon }} text-jf-primary opacity-75"></i>{% endif %}
+            </div>
+            <div class="display-6 fw-semibold text-jf-primary">{{ value }}</div>
+            {% if subtitle %}
+                <div class="text-muted small">{{ subtitle }}</div>
+            {% endif %}
+        </div>
+    </div>
+    {% if href %}</a>{% endif %}
+</div>

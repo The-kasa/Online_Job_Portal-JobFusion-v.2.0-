@@ -1,0 +1,18 @@
+<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract illustration of a secure login screen with a lock and welcome-back check mark">
+  <circle cx="150" cy="150" r="130" fill="#FFFFFF" opacity="0.08"/>
+
+  <!-- Device card -->
+  <rect x="70" y="70" width="160" height="160" rx="16" fill="#FFFFFF" opacity="0.12"/>
+  <rect x="90" y="90" width="120" height="16" rx="4" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="90" y="118" width="80" height="10" rx="4" fill="#FFFFFF" opacity="0.55"/>
+
+  <!-- Lock icon -->
+  <rect x="120" y="160" width="60" height="46" rx="8" fill="#FFFFFF"/>
+  <path d="M132 160 v-16 a18 18 0 0 1 36 0 v16" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <circle cx="150" cy="183" r="7" fill="#059669"/>
+  <rect x="147" y="183" width="6" height="14" rx="2" fill="#059669"/>
+
+  <!-- Welcome-back check accent -->
+  <circle cx="205" cy="95" r="16" fill="#F59E0B"/>
+  <path d="M198 95 l5 5 l10 -10" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

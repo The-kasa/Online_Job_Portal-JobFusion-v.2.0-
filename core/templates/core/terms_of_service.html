@@ -1,0 +1,89 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Terms of Service — JobFusion{% endblock %}
+{% block page_title %}Terms of Service{% endblock %}
+{% block page_subtitle %}Last updated: July 2026{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>Agreement to Terms</h2>
+    <p>
+        By accessing and using JobFusion, you agree to be bound by these Terms of Service. If you
+        disagree with any part of these terms, please do not use the platform. This is a
+        demonstration project built for educational purposes.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>User Accounts</h2>
+    <ul>
+        <li>Provide accurate and complete information when registering</li>
+        <li>Keep your account credentials secure</li>
+        <li>You are responsible for activity that occurs under your account</li>
+        <li>One account per person — do not share accounts</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>Acceptable Use</h2>
+    <p>You agree not to:</p>
+    <ul>
+        <li>Post false, misleading, or fraudulent information</li>
+        <li>Harass, spam, or abuse other users</li>
+        <li>Impersonate any person or organization</li>
+        <li>Attempt to access accounts or data that aren't yours</li>
+        <li>Post discriminatory or unlawful job listings</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <h2>Content Ownership</h2>
+    <p>
+        You retain ownership of content you upload (resumes, profile details, job postings). By
+        posting content, you allow JobFusion to display it as necessary to provide the service —
+        for example, showing your application to the employer you applied to.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Service Availability</h2>
+    <p>
+        While we aim for reliable availability, we don't guarantee uninterrupted service. As a
+        demonstration project, maintenance or downtime may occur without advance notice.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Termination</h2>
+    <p>
+        Accounts that violate these terms may be suspended. You may stop using the platform, or
+        request account deletion, at any time.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Limitation of Liability</h2>
+    <p>
+        JobFusion is provided "as is," without warranties of any kind. We are not liable for
+        employment decisions, salary negotiations, or other outcomes arising from use of the
+        platform. Users are responsible for their own due diligence.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Changes to These Terms</h2>
+    <p>
+        These terms may be updated periodically. Continued use of the platform after changes
+        constitutes acceptance of the updated terms.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <h2>Contact</h2>
+    <div class="jf-info-card">
+        <p class="mb-0">
+            Questions about these terms? <a href="{% url 'core:contact' %}">Get in touch</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}

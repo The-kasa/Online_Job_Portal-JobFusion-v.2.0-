@@ -1,0 +1,81 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Success Stories — JobFusion{% endblock %}
+{% block page_title %}Success Stories{% endblock %}
+{% block page_subtitle %}Illustrative journeys of the kind JobFusion is built to enable{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>Real Stories, Real Impact</h2>
+    <p>
+        Behind every job posting is a person looking to take the next step in their career. The
+        stories below are illustrative examples of the outcomes JobFusion is designed to support —
+        connecting the right candidate with the right opportunity.
+    </p>
+</div>
+
+<div class="jf-content-section">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="jf-info-card">
+                <h4>Junior Developer → Senior Developer</h4>
+                <p>
+                    "After a focused search, I landed a Senior Developer role at a growing
+                    startup. Being able to filter by required skills and see clear job
+                    descriptions made it easy to find roles that actually matched my experience."
+                </p>
+                <small class="text-muted"><i class="bi bi-briefcase"></i> Software Development</small>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="jf-info-card">
+                <h4>Career Changer → Marketing Manager</h4>
+                <p>
+                    "Switching industries felt daunting until I could browse listings that were
+                    genuinely open to transferable skills. I moved from operations into a
+                    marketing role I enjoy far more."
+                </p>
+                <small class="text-muted"><i class="bi bi-briefcase"></i> Marketing</small>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="jf-info-card">
+                <h4>Recent Graduate → UX Designer</h4>
+                <p>
+                    "As a fresh graduate, I worried about competing with more experienced
+                    applicants. Building out my profile with projects and skills helped
+                    employers see my potential, not just my years of experience."
+                </p>
+                <small class="text-muted"><i class="bi bi-briefcase"></i> Design</small>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="jf-info-card">
+                <h4>Remote-First Engineer</h4>
+                <p>
+                    "I specifically wanted remote opportunities. Being able to see that up front
+                    on each listing saved me from applying to roles that would've required
+                    relocating."
+                </p>
+                <small class="text-muted"><i class="bi bi-briefcase"></i> Engineering</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="jf-content-section text-center">
+    <h2>Your Story Could Be Next</h2>
+    <p>Ready to start? Create a profile or browse what's currently open.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+        <a href="{% url 'accounts:register' %}" class="btn btn-jf-primary btn-lg">
+            <i class="bi bi-person-plus"></i> Create Your Profile
+        </a>
+        <a href="{% url 'jobs:list' %}" class="btn btn-jf-outline btn-lg">
+            <i class="bi bi-search"></i> Browse Jobs
+        </a>
+    </div>
+</div>
+{% endblock %}

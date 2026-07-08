@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — JobFusion{% endblock %}
+
+{% block content %}
+<div class="jf-contact-hero">
+    <h1>Contact Us</h1>
+    <p>{{ site_settings.tagline|default:"Need help? Our team is here to assist you." }}</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="jf-card jf-contact-card">
+            <div class="row g-0">
+                <div class="col-lg-5">
+                    <div class="jf-contact-info">
+                        <div class="jf-contact-logo">
+                            <a href="{% url 'core:home' %}" class="jf-contact-logo-link">
+                                <span class="jf-brand-mark jf-brand-mark-lg"><span></span><span></span></span>
+                                <span class="jf-contact-logo-text">Job<span class="text-jf-primary">Fusion</span></span>
+                            </a>
+                            <p class="jf-contact-logo-tagline">Fuse your talent with the right opportunity</p>
+                        </div>
+
+                        <h2 class="h4 mb-2">Get in Touch</h2>
+                        <p class="intro-text">
+                            Have a question about {{ site_settings.site_name }}? Reach out through
+                            any of the channels below, or send us a message using the form.
+                        </p>
+
+                        {% if site_settings.contact_email %}
+                        <div class="jf-contact-item">
+                            <div class="jf-contact-icon"><i class="bi bi-envelope-fill"></i></div>
+                            <div>
+                                <div class="label">Email</div>
+                                <div class="value"><a href="mailto:{{ site_settings.contact_email }}">{{ site_settings.contact_email }}</a></div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if site_settings.contact_phone %}
+                        <div class="jf-contact-item">
+                            <div class="jf-contact-icon"><i class="bi bi-telephone-fill"></i></div>
+                            <div>
+                                <div class="label">Phone</div>
+                                <div class="value"><a href="tel:{{ site_settings.contact_phone }}">{{ site_settings.contact_phone }}</a></div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if not site_settings.contact_email and not site_settings.contact_phone %}
+                        <div class="jf-contact-item">
+                            <div class="jf-contact-icon"><i class="bi bi-chat-dots-fill"></i></div>
+                            <div>
+                                <div class="label">Send us a message</div>
+                                <div class="value">Fill out the form and our team will get back to you.</div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if site_settings.facebook_url or site_settings.linkedin_url or site_settings.twitter_url or site_settings.instagram_url %}
+                        <div class="jf-contact-social">
+                            <h6>Follow us on</h6>
+                            <div class="d-flex gap-2">
+                                {% if site_settings.facebook_url %}<a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+                                {% if site_settings.linkedin_url %}<a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>{% endif %}
+                                {% if site_settings.twitter_url %}<a href="{{ site_settings.twitter_url }}" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>{% endif %}
+                                {% if site_settings.instagram_url %}<a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="jf-contact-form-col">
+                        <h2 class="h4 text-center mb-1">Leave Your Message</h2>
+                        <p class="subtitle">We'll respond to you soon!</p>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.user_type }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.inquiry_type }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.full_name }}
+                                    {% if form.full_name.errors %}<div class="small text-danger mt-1">{{ form.full_name.errors|first }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.email }}
+                                    {% if form.email.errors %}<div class="small text-danger mt-1">{{ form.email.errors|first }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.phone }}
+                                    {% if form.phone.errors %}<div class="small text-danger mt-1">{{ form.phone.errors|first }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.subject }}
+                                    {% if form.subject.errors %}<div class="small text-danger mt-1">{{ form.subject.errors|first }}</div>{% endif %}
+                                </div>
+                                <div class="col-12">
+                                    {{ form.message }}
+                                    {% if form.message.errors %}<div class="small text-danger mt-1">{{ form.message.errors|first }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-jf-primary w-100 mt-4">Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

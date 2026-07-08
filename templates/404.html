@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<div class="jf-empty-state py-5">
+    <div class="jf-empty-state-icon mx-auto" style="width: 96px; height: 96px; font-size: 2.25rem;"><i class="bi bi-signpost-split"></i></div>
+    <div class="display-4 fw-bold text-jf-primary mb-2">404</div>
+    <p class="jf-empty-state-title">Page not found</p>
+    <p class="jf-empty-state-description">The page you're looking for doesn't exist, may have moved, or the link is broken.</p>
+    <a class="btn btn-jf-primary" href="{% url 'core:home' %}"><i class="bi bi-house me-1"></i>Back to home</a>
+</div>
+{% endblock %}

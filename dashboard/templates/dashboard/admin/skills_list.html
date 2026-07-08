@@ -1,0 +1,42 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Skills{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Skills</h1>
+        <p class="text-muted mb-0">{{ page_obj.paginator.count }} skill{{ page_obj.paginator.count|pluralize }} on file.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'dashboard:admin_skill_create' %}">New skill</a>
+</div>
+
+<div class="list-group mb-4">
+    {% for skill in skills %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ skill.name }}</strong>
+                <span class="text-muted small">· used by {{ skill.job_count }} job{{ skill.job_count|pluralize }}</span>
+            </div>
+            <div>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:admin_skill_edit' skill.slug %}">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:admin_skill_delete' skill.slug %}">Delete</a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="list-group-item text-muted">No skills yet.</div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

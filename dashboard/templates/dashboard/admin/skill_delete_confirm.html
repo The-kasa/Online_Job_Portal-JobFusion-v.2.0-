@@ -1,0 +1,24 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Delete Skill{% endblock %}
+{% block admin_content %}
+<h1 class="mb-4">Delete skill: {{ object.name }}?</h1>
+
+<div class="card border-{% if job_count > 0 %}warning{% else %}danger{% endif %} mb-4">
+    <div class="card-body">
+        {% if job_count > 0 %}
+            <p class="mb-0">
+                This skill is used by {{ job_count }} job{{ job_count|pluralize }}. Deleting it will
+                remove it from {{ job_count|pluralize:"that job,those jobs" }}, not delete the job{{ job_count|pluralize }} itself.
+            </p>
+        {% else %}
+            <p class="mb-0">This can't be undone.</p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Confirm delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_skills' %}">Cancel</a>
+</form>
+{% endblock %}

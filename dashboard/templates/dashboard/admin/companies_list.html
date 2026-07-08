@@ -1,0 +1,72 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Companies{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Companies</h1>
+        <p class="text-muted mb-0">{{ page_obj.paginator.count }} compan{{ page_obj.paginator.count|pluralize:"y,ies" }} on the platform.</p>
+    </div>
+</div>
+
+<form method="get" class="jf-filter-bar row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="industry" class="form-control">
+            <option value="">All industries</option>
+            {% for industry in industries %}
+                <option value="{{ industry }}" {% if current_industry == industry %}selected{% endif %}>{{ industry }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="approved" class="form-control">
+            <option value="">Approved or not</option>
+            <option value="yes" {% if current_approved == "yes" %}selected{% endif %}>Approved only</option>
+            <option value="no" {% if current_approved == "no" %}selected{% endif %}>Not approved</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Search company name" value="{{ current_q }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-jf-primary w-100">Filter</button>
+    </div>
+</form>
+
+<div class="list-group mb-4">
+    {% for company in companies %}
+        <a href="{% url 'dashboard:admin_company_detail' company.slug %}" class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ company.name }}</strong>
+                    <div class="text-muted small">
+                        {{ company.industry|default:"No industry set" }} · {{ company.job_count }} job{{ company.job_count|pluralize }}
+                    </div>
+                </div>
+                <div class="text-end">
+                    {% if company.employer_profile.is_approved %}
+                        <span class="badge text-bg-success">Approved</span>
+                    {% else %}
+                        <span class="badge text-bg-warning">Pending</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+    {% empty %}
+        <div class="list-group-item text-muted">No companies match these filters.</div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ querystring }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ querystring }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

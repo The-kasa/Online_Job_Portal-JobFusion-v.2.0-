@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm Delete{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1 class="mb-4">Confirm delete</h1>
+        <p>Are you sure you want to delete "{{ object }}"? This can't be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

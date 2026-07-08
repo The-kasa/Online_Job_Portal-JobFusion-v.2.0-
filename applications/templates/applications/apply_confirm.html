@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Apply to {{ job.title }}{% endblock %}
+{% block content %}
+<h1 class="mb-4">Apply to {{ job.title }}</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">{{ job.title }}</h2>
+        <p class="mb-1">
+            <a href="{% url 'companies:detail' job.company.slug %}">{{ job.company.name }}</a>
+            — {{ job.location }}{% if job.is_remote %} (Remote){% endif %}
+        </p>
+        <p class="text-muted mb-0">
+            {{ job.get_job_type_display }} · {{ job.category.name }}
+            {% if job.salary_min or job.salary_max %}
+                · {{ job.salary_min|default:"?" }} – {{ job.salary_max|default:"?" }}
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if existing_application %}
+    <div class="alert alert-info">
+        You've already applied to this job.
+        <a href="{% url 'applications:detail' pk=existing_application.pk %}">View your application</a>
+    </div>
+{% else %}
+    <h2 class="h5">Resume that will be submitted</h2>
+    {% if active_resume %}
+        <p>{{ active_resume.file.name }} <span class="text-muted small">(uploaded {{ active_resume.uploaded_at|date:"Y-m-d" }})</span></p>
+        <form method="post">
+            {% csrf_token %}
+            <h2 class="h5">Cover letter (optional)</h2>
+            {% for field in form %}
+                <div class="mb-3">
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Submit application</button>
+            <a class="btn btn-outline-secondary" href="{% url 'jobs:detail' job.slug %}">Cancel</a>
+        </form>
+    {% else %}
+        <div class="alert alert-warning">
+            You need an active resume before applying.
+            <a href="{% url 'accounts:resume_upload' %}">Upload one now</a>.
+        </div>
+        <a class="btn btn-outline-secondary" href="{% url 'jobs:detail' job.slug %}">Back to job</a>
+    {% endif %}
+{% endif %}
+{% endblock %}

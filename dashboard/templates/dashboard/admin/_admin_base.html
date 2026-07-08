@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-layout">
+    {% include "dashboard/admin/_sidebar.html" %}
+    <div class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

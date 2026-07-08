@@ -1,0 +1,54 @@
+<footer class="jf-footer mt-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="jf-brand-mark"><span></span><span></span></span>
+                    <span class="jf-footer-brand">JobFusion</span>
+                </div>
+                <p class="small mb-3">Fuse your talent with the right opportunity.</p>
+                <div class="d-flex gap-3 fs-5">
+                    <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="jf-footer-heading">For Job Seekers</div>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="{% url 'jobs:list' %}">Browse Jobs</a></li>
+                    <li class="mb-2"><a href="{% url 'accounts:register' %}">Create Profile</a></li>
+                    <li class="mb-2"><a href="{% url 'core:career_advice' %}">Career Advice</a></li>
+                    <li class="mb-2"><a href="{% url 'core:resume_tips' %}">Resume Tips</a></li>
+                    <li class="mb-2"><a href="{% url 'core:success_stories' %}">Success Stories</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="jf-footer-heading">For Employers</div>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="{% url 'companies:manage' %}">Post a Job</a></li>
+                    <li class="mb-2"><span class="text-muted">Browse Candidates</span></li>
+                    <li class="mb-2"><a href="{% url 'core:pricing' %}">Pricing</a></li>
+                    <li class="mb-2"><a href="{% url 'core:employer_resources' %}">Employer Resources</a></li>
+                    <li class="mb-2"><a href="{% url 'core:contact' %}">Contact Sales</a></li>
+                </ul>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="jf-footer-heading">Company</div>
+                <ul class="list-unstyled small">
+                    <li class="mb-2"><a href="{% url 'core:about' %}">About Us</a></li>
+                    <li class="mb-2"><a href="{% url 'core:contact' %}">Contact</a></li>
+                    <li class="mb-2"><a href="{% url 'core:privacy_policy' %}">Privacy Policy</a></li>
+                    <li class="mb-2"><a href="{% url 'core:terms_of_service' %}">Terms of Service</a></li>
+                    <li class="mb-2"><a href="{% url 'core:help_center' %}">Help Center</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="jf-footer-divider">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small">
+            <div>&copy; {% now "Y" %} JobFusion. All rights reserved.</div>
+            <div>Made by <span class="text-danger">&hearts;</span> Jeevan Budha</div>
+        </div>
+    </div>
+</footer>

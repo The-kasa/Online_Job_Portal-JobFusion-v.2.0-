@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}JobFusion — Fuse your talent with the right opportunity{% endblock %}
+{% block content %}
+
+<div class="jf-hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-7 text-center text-lg-start">
+            <h1 class="mb-3">Find your next career opportunity</h1>
+            <p class="fs-5 text-muted mb-4">Connecting talent with opportunity across Nepal</p>
+
+            <form method="get" action="{% url 'jobs:list' %}" class="mx-auto mx-lg-0" style="max-width: 500px;">
+                <div class="jf-hero-search d-flex flex-column flex-md-row gap-2">
+                    <div class="input-group flex-grow-1">
+                        <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Job title or keyword">
+                    </div>
+                    <input type="text" name="location" class="form-control" placeholder="Location">
+                    <button type="submit" class="btn btn-jf-primary px-4">Search</button>
+                </div>
+            </form>
+
+            <div class="mt-4">
+                <a class="btn btn-jf-primary btn-lg me-2" href="{% url 'jobs:list' %}">Browse Jobs</a>
+                <a class="btn btn-jf-outline btn-lg" href="{% url 'companies:manage' %}">Post a Job</a>
+            </div>
+        </div>
+        <div class="col-lg-5 text-center mt-4 mt-lg-0">
+            <img src="{% static 'images/hero-illustration.svg' %}" alt="" class="jf-hero-illustration">
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5 g-3">
+    <div class="col-6 col-md-3">
+        <div class="jf-feature-card">
+            <div class="jf-feature-icon"><i class="bi bi-briefcase"></i></div>
+            <div class="jf-stat-number">{{ total_jobs }}</div>
+            <div class="text-muted small">Open Jobs</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="jf-feature-card">
+            <div class="jf-feature-icon"><i class="bi bi-building"></i></div>
+            <div class="jf-stat-number">{{ total_companies }}</div>
+            <div class="text-muted small">Companies</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="jf-feature-card">
+            <div class="jf-feature-icon"><i class="bi bi-people"></i></div>
+            <div class="jf-stat-number">{{ total_seekers }}</div>
+            <div class="text-muted small">Job Seekers</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="jf-feature-card">
+            <div class="jf-feature-icon"><i class="bi bi-check-circle"></i></div>
+            <div class="jf-stat-number">100%</div>
+            <div class="text-muted small">Free to Use</div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-5">
+    <h2 class="mb-4">Featured Opportunities</h2>
+    {% if featured_jobs %}
+        <div class="row g-4">
+            {% for job in featured_jobs %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="jf-card h-100 p-3 d-flex flex-column">
+                        <div class="d-flex align-items-center mb-2">
+                            {% if job.company.logo %}
+                                <img src="{% url 'companies:company_logo' slug=job.company.slug %}"
+                                     alt="{{ job.company.name }}" class="rounded me-2"
+                                     style="width:40px;height:40px;object-fit:cover;">
+                            {% endif %}
+                            <div>
+                                <div class="fw-semibold small">{{ job.company.name }}</div>
+                                <div class="text-muted small">{{ job.location }}</div>
+                            </div>
+                        </div>
+                        <h3 class="h6 mb-2">{{ job.title }}</h3>
+                        <div class="mb-3">
+                            <span class="badge text-bg-light border">{{ job.get_job_type_display }}</span>
+                            {% if job.salary_min %}
+                                <span class="badge text-bg-light border">
+                                    {{ job.salary_min|floatformat:0 }}{% if job.salary_max %} - {{ job.salary_max|floatformat:0 }}{% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <a class="btn btn-jf-outline btn-sm mt-auto" href="{% url 'jobs:detail' slug=job.slug %}">View</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a class="btn btn-jf-outline" href="{% url 'jobs:list' %}">View All Jobs</a>
+        </div>
+    {% else %}
+        <p class="text-muted">No published jobs yet — check back soon.</p>
+    {% endif %}
+</div>
+
+<div class="mb-5">
+    <h2 class="text-center mb-4">How It Works</h2>
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="jf-step-number mb-3"><i class="bi bi-person-plus jf-step-icon"></i></div>
+            <h3 class="h6">Create Profile</h3>
+            <p class="text-muted small">Register, verify your email, and build a profile with your experience and resume.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-step-number mb-3"><i class="bi bi-search jf-step-icon"></i></div>
+            <h3 class="h6">Search Jobs</h3>
+            <p class="text-muted small">Filter published jobs by keyword, category, location, and more.</p>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-step-number mb-3"><i class="bi bi-send jf-step-icon"></i></div>
+            <h3 class="h6">Apply &amp; Track</h3>
+            <p class="text-muted small">Apply with your active resume and track your application status through to hire.</p>
+        </div>
+    </div>
+</div>
+
+{% if not user.is_authenticated %}
+<div class="jf-cta">
+    <h2 class="mb-3">Ready to find your next role?</h2>
+    <a class="btn btn-jf-primary btn-lg" href="{% url 'accounts:register' %}">Get Started</a>
+</div>
+{% endif %}
+
+{% endblock %}

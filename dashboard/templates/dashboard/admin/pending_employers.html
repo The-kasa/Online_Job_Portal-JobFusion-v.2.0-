@@ -1,0 +1,84 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Pending Employer Approvals{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">Pending employer approvals</h1>
+        <p class="text-muted mb-0">Employer registrations awaiting review.</p>
+    </div>
+    <span class="badge text-bg-secondary">{{ page_obj.paginator.count }} pending</span>
+</div>
+
+{% comment %}
+M10 Phase 2: bulk actions. Each list item below already has its own
+approve/reject <form> (existing M7 behavior, unchanged) — forms can't
+nest, so this bulk form is declared separately and every checkbox/submit
+button below references it via the HTML5 form="" attribute instead of
+being a DOM descendant of it.
+{% endcomment %}
+<form method="post" action="{% url 'dashboard:admin_bulk_action' %}" id="bulk-employer-form" class="bulk-action-bar mb-3 d-flex gap-2 align-items-center flex-wrap">
+    {% csrf_token %}
+    <select name="action" form="bulk-employer-form" class="form-select w-auto">
+        <option value="">-- Bulk Actions --</option>
+        <option value="approve_employers">Approve Selected</option>
+        <option value="reject_employers">Reject Selected</option>
+    </select>
+    <input type="text" name="reason" form="bulk-employer-form" class="form-control w-auto" placeholder="Reason (required for reject)">
+    <button type="submit" form="bulk-employer-form" class="btn btn-primary">Apply</button>
+</form>
+
+<div class="list-group mb-4">
+    {% for employer_profile in pending_employers %}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="d-flex align-items-start gap-2">
+                    <input type="checkbox" name="selected_ids" value="{{ employer_profile.pk }}" form="bulk-employer-form" class="mt-1">
+                    <div>
+                        <strong>{{ employer_profile.user.get_full_name|default:employer_profile.user.username }}</strong>
+                        <div class="text-muted small">
+                            {{ employer_profile.user.email }}
+                            {% if employer_profile.company %} · {{ employer_profile.company.name }}{% endif %}
+                            · Registered {{ employer_profile.user.date_joined|date:"Y-m-d" }}
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <form method="post" action="{% url 'dashboard:admin_employer_action' employer_profile.pk 'approve' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                    </form>
+                    <button class="btn btn-sm btn-outline-danger" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#rejectForm{{ employer_profile.pk }}">
+                        Reject
+                    </button>
+                </div>
+            </div>
+            <div class="collapse mt-2" id="rejectForm{{ employer_profile.pk }}">
+                <form method="post" action="{% url 'dashboard:admin_employer_action' employer_profile.pk 'reject' %}">
+                    {% csrf_token %}
+                    {{ reject_employer_form.reason }}
+                    <button type="submit" class="btn btn-sm btn-danger mt-2">Confirm rejection</button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="list-group-item text-muted">
+            No pending employer approvals. <a href="{% url 'dashboard:admin_home' %}">Back to dashboard</a>.
+        </div>
+    {% endfor %}
+</div>
+
+{% if is_paginated %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

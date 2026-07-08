@@ -1,0 +1,91 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Pricing — JobFusion{% endblock %}
+{% block page_title %}Simple, Transparent Pricing{% endblock %}
+{% block page_subtitle %}Choose the plan that fits your hiring needs{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>For Job Seekers</h2>
+    <div class="jf-info-card">
+        <h4>100% Free, Always</h4>
+        <p>
+            All job seeker features are free. Browse jobs, apply, save opportunities, and manage
+            your profile without any hidden fees.
+        </p>
+    </div>
+</div>
+
+<div class="jf-content-section">
+    <h2>For Employers</h2>
+    <p>Choose the plan that matches your hiring volume.</p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm jf-pricing-card">
+                <div class="card-body p-4 text-center">
+                    <h4 class="mb-3">Starter</h4>
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold">Free</span>
+                        <div class="text-muted">forever</div>
+                    </div>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> 3 job postings / month</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Basic applicant tracking</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Company profile page</li>
+                    </ul>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-jf-outline w-100">Get Started</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow jf-pricing-card jf-pricing-featured">
+                <div class="card-body p-4 text-center">
+                    <span class="badge text-bg-primary mb-2">POPULAR</span>
+                    <h4 class="mb-3">Professional</h4>
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold">$49</span>
+                        <div class="text-muted">per month</div>
+                    </div>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Unlimited job postings</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Advanced applicant tracking</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Priority support</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Analytics dashboard</li>
+                    </ul>
+                    <a href="{% url 'core:contact' %}" class="btn btn-jf-primary w-100">Contact Sales</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm jf-pricing-card">
+                <div class="card-body p-4 text-center">
+                    <h4 class="mb-3">Enterprise</h4>
+                    <div class="mb-3">
+                        <span class="display-6 fw-bold">Custom</span>
+                        <div class="text-muted">tailored solutions</div>
+                    </div>
+                    <ul class="list-unstyled text-start mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Everything in Professional</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Custom integrations</li>
+                        <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Dedicated account manager</li>
+                    </ul>
+                    <a href="{% url 'core:contact' %}" class="btn btn-jf-outline w-100">Talk to Sales</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="jf-content-section">
+    <div class="jf-info-card">
+        <h4>Note</h4>
+        <p>
+            This is a demonstration project. Pricing shown is illustrative only — no payments
+            are processed by this application.
+        </p>
+    </div>
+</div>
+{% endblock %}

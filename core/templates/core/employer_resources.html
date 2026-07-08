@@ -1,0 +1,86 @@
+{% extends "core/_content_page_base.html" %}
+
+{% block title %}Employer Resources — JobFusion{% endblock %}
+{% block page_title %}Employer Resources{% endblock %}
+{% block page_subtitle %}Tools and insights to help you hire the best talent{% endblock %}
+
+{% block content_body %}
+<div class="jf-content-section">
+    <h2>Hire Smarter, Not Harder</h2>
+    <p>
+        A few research-backed practices go a long way toward building stronger teams faster.
+        Here's a starting point.
+    </p>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-file-text"></i>
+                <h5>Clear Job Postings</h5>
+                <p>Well-written listings for common roles attract more qualified candidates.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-clipboard-check"></i>
+                <h5>Interview Guides</h5>
+                <p>Structured interview frameworks lead to more consistent, fair evaluation.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="jf-icon-feature">
+                <i class="bi bi-graph-up"></i>
+                <h5>Hiring Insights</h5>
+                <p>Track your pipeline to spot bottlenecks and reduce time-to-hire.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="jf-content-section">
+    <h2>Best Practices</h2>
+
+    <h3>Writing Effective Job Postings</h3>
+    <ul>
+        <li>Use clear, specific job titles</li>
+        <li>Focus on outcomes and impact, not just a list of duties</li>
+        <li>Separate truly required skills from nice-to-haves</li>
+        <li>Include a salary range where possible — it improves applicant quality</li>
+        <li>Say something real about your company culture and benefits</li>
+    </ul>
+
+    <h3>Conducting Structured Interviews</h3>
+    <ul>
+        <li>Ask consistent questions across candidates for a given role</li>
+        <li>Use behavioral questions ("Tell me about a time when...")</li>
+        <li>Include a practical exercise relevant to the day-to-day work</li>
+        <li>Involve more than one interviewer to reduce individual bias</li>
+        <li>Aim to give feedback within a reasonable timeframe</li>
+    </ul>
+
+    <h3>Onboarding New Hires</h3>
+    <ul>
+        <li>Prepare accounts and access before day one</li>
+        <li>Assign a buddy or mentor for the first weeks</li>
+        <li>Set clear early goals (e.g. 30/60/90 days)</li>
+        <li>Schedule regular check-ins during the ramp-up period</li>
+    </ul>
+</div>
+
+<div class="jf-content-section">
+    <div class="jf-info-card">
+        <h4>Why It Matters</h4>
+        <p>
+            A strong onboarding process meaningfully improves new-hire retention and time to
+            productivity — the investment tends to pay for itself quickly.
+        </p>
+    </div>
+</div>
+
+<div class="jf-content-section text-center">
+    <h2>Ready to Post a Job?</h2>
+    <a href="{% url 'companies:manage' %}" class="btn btn-jf-primary btn-lg mt-2">
+        <i class="bi bi-briefcase"></i> Go to Employer Dashboard
+    </a>
+</div>
+{% endblock %}

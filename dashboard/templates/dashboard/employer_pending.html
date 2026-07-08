@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Account under review{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="h4 mb-3">Your employer account is under review</h1>
+    <p class="text-muted mb-4">
+        Thanks for registering. An administrator will review your account shortly. You'll be able
+        to post jobs and manage applications from this dashboard once your access is approved.
+    </p>
+    <p class="text-muted small">
+        In the meantime, you can update your company profile so it's ready when approval lands.
+    </p>
+    <a class="btn btn-outline-primary" href="{% url 'companies:manage' %}">Edit company profile</a>
+</div>
+{% endblock %}

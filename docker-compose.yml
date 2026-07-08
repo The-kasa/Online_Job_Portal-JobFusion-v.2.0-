@@ -1,0 +1,64 @@
+# Online Job Portal — local/production Docker Compose stack.
+# See docs/deployment_guide.md for the full walkthrough (local run, production
+# adaptation with real domain/SSL, and backup strategy for postgres_data).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jobportal}
+      POSTGRES_USER: ${POSTGRES_USER:-jobportal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobportal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # DATABASE_URL points at the 'db' service by its Compose network name,
+      # not localhost — overrides whatever host .env otherwise specifies.
+      DATABASE_URL: postgres://${POSTGRES_USER:-jobportal}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-jobportal}
+    volumes:
+      - static_files:/app/staticfiles
+      - media_files:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      # Add a "443:443" mapping + TLS cert volumes once a real domain and
+      # Let's Encrypt certificate exist — see docs/deployment_guide.md.
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_files:/app/staticfiles:ro
+      # Deliberately no media_files mount here — nginx must never serve
+      # /media/ directly. Resumes/photos/logos are only reachable through
+      # Django's authenticated download views (SEC-07); nginx proxies
+      # everything under /media/ to gunicorn like any other dynamic request.
+      # See deploy/nginx.conf's own comment at its /media/ location block.
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  static_files:
+  media_files:

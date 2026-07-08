@@ -1,0 +1,25 @@
+{% extends "dashboard/admin/_admin_base.html" %}
+{% block title %}Delete Company{% endblock %}
+{% block admin_content %}
+<h1 class="mb-4">Delete company: {{ object.name }}?</h1>
+
+<div class="card border-{% if job_count > 0 %}warning{% else %}danger{% endif %} mb-4">
+    <div class="card-body">
+        {% if job_count > 0 %}
+            <p class="mb-1">
+                This company has {{ job_count }} job{{ job_count|pluralize }}. Deleting the company
+                will also delete {{ job_count|pluralize:"it,them" }}.
+            </p>
+            <p class="text-muted mb-0">This can't be undone.</p>
+        {% else %}
+            <p class="mb-0">This can't be undone.</p>
+        {% endif %}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Confirm delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:admin_company_detail' object.slug %}">Cancel</a>
+</form>
+{% endblock %}
